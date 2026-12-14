@@ -8,11 +8,22 @@
     :root {
       color-scheme: light;
       font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
-      --text: #382609;
-      --muted: #715522;
-      --line: #efdc9b;
-      --accent: #a76200;
-      --background: #fff8dd;
+      --text: #223664;
+      --muted: #4d5e82;
+      --line: #d5dff0;
+      --accent: #294c98;
+      --background: #fffbeb;
+      --surface: #fffdf5;
+      --hero-top: #ffca36;
+      --hero-end: #ffe993;
+      --hero-glow: #fff8c7;
+      --button: #ffd74d;
+      --button-border: #dcae25;
+      --button-hover: #ffe373;
+      --section: #ffecaa;
+      --soft: #edf3ff;
+      --selected: #fff2bc;
+      --bar: #426abd;
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--background); color: var(--text); }
@@ -22,23 +33,25 @@
     [hidden] { display: none !important; }
     .wrap { width: min(1100px, calc(100% - 40px)); margin-inline: auto; }
     header {
-      background: radial-gradient(circle at 88% 18%, #fff8aa 0, transparent 29%),
-        linear-gradient(112deg, #ffd34d, #ffe879);
+      background: radial-gradient(circle at 88% 18%, var(--hero-glow) 0, transparent 29%),
+        linear-gradient(112deg, var(--hero-top), var(--hero-end));
+      border-bottom: 3px solid var(--accent);
       padding: 42px 0 64px;
     }
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: clamp(28px, 5vw, 46px); letter-spacing: -.055em; }
-    header p { margin-top: 12px; color: #634309; font-size: 14px; line-height: 1.6; }
+    h1::before { content: ''; display: inline-block; width: .66em; aspect-ratio: 1; margin-right: .25em; vertical-align: .04em; background: currentColor; clip-path: polygon(50% 0, 66% 34%, 100% 50%, 66% 66%, 50% 100%, 34% 66%, 0 50%, 34% 34%); opacity: .76; }
+    header p { margin-top: 12px; color: var(--text); font-size: 14px; line-height: 1.6; }
     main { padding-bottom: 48px; }
     .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: -30px; }
-    .stat, .family { border: 1px solid var(--line); background: #fffdf5; border-radius: 16px; }
-    .stat { padding: 18px; min-width: 0; }
+    .stat, .family { border: 1px solid var(--line); background: var(--surface); border-radius: 20px; }
+    .stat { padding: 18px; min-width: 0; box-shadow: 0 5px 0 #294c9810; }
     .stat p { color: var(--muted); font-size: 13px; }
     .stat strong { display: block; margin-top: 6px; font-size: clamp(20px, 3.6vw, 30px); letter-spacing: -.04em; }
-    progress { display: block; width: 100%; height: 6px; margin-top: 11px; border: 0; border-radius: 8px; background: #faecc0; accent-color: var(--accent); }
-    progress::-webkit-progress-bar { background: #faecc0; border-radius: 8px; }
-    progress::-webkit-progress-value { background: #e9a511; border-radius: 8px; }
-    progress::-moz-progress-bar { background: #e9a511; border-radius: 8px; }
+    progress { display: block; width: 100%; height: 6px; margin-top: 11px; border: 0; border-radius: 8px; background: var(--soft); accent-color: var(--accent); }
+    progress::-webkit-progress-bar { background: var(--soft); border-radius: 8px; }
+    progress::-webkit-progress-value { background: var(--bar); border-radius: 8px; }
+    progress::-moz-progress-bar { background: var(--bar); border-radius: 8px; }
     .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 28px 0 14px; }
     h2 { font-size: 24px; letter-spacing: -.04em; }
     .filters, .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -47,31 +60,49 @@
     label, .field { min-width: 0; }
     select, input[type=text], input[type=search] { min-height: 40px; width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fffef8; color: var(--text); }
     .filters input[type=search] { width: min(200px, 100%); }
-    .button { min-height: 40px; padding: 8px 13px; border-radius: 8px; border: 1px solid var(--line); background: #fffef8; color: var(--text); font-weight: 700; font-size: 13px; }
-    .primary { background: #ffcf43; border-color: #edb72a; }
-    .primary:hover { background: #ffdb64; }
+    .button { min-height: 40px; padding: 8px 13px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 700; font-size: 13px; }
+    .primary { background: var(--button); border-color: var(--button-border); }
+    .primary:hover { background: var(--button-hover); }
     .family { overflow: hidden; margin-bottom: 16px; }
-    .family-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; flex-wrap: wrap; border-bottom: 1px solid var(--line); background: #ffeaa1; }
+    .family-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; flex-wrap: wrap; border-bottom: 1px solid var(--line); background: var(--section); }
     .family h3 { font-size: 18px; letter-spacing: -.04em; }
     .family-progress { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill { white-space: nowrap; border-radius: 20px; padding: 4px 9px; background: #fffdf2; color: var(--text); font-size: 11px; font-weight: 700; }
-    .pill.complete { color: #543500; background: #ffd14d; }
+    .pill { white-space: nowrap; border-radius: 20px; padding: 4px 9px; background: var(--surface); color: var(--text); font-size: 11px; font-weight: 700; }
+    .pill.complete { background: var(--button); }
     .matrix { display: grid; grid-template-columns: 98px repeat(3, minmax(0, 1fr)); }
     .stage, .row-label, .cell { border-bottom: 1px solid var(--line); padding: 12px 10px; }
     .stage, .cell { border-left: 1px solid var(--line); }
-    .stage { background: #fff8dc; }
+    .stage { background: var(--soft); }
     .stage-name { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
     .stage strong { font-size: 14px; overflow-wrap: anywhere; }
     .row-label { align-content: center; font-size: 12px; font-weight: 700; color: var(--muted); }
     .cell { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
     .matrix > :nth-last-child(-n+4) { border-bottom: 0; }
-    .card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 8px; min-height: 52px; background: #fffbef; border: 1px dashed #c6a356; border-radius: 9px; cursor: pointer; }
-    .card:has(input:checked) { background: #fff0b6; border: 1px solid #e6ba4a; }
+    .card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 8px; min-height: 52px; background: var(--surface); border: 1px dashed var(--button-border); border-radius: 12px; cursor: pointer; }
+    .card:has(input:checked) { background: var(--selected); border: 1px solid var(--button-border); }
     .card:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
     .rarity { display: block; font-size: 13px; font-weight: 750; }
     .number { display: block; overflow-wrap: anywhere; margin-top: 2px; color: var(--muted); font-size: 11px; }
     .status, .empty-cell { font-size: 11px; color: var(--muted); }
-    .empty { padding: 34px 16px; background: #fffdf5; border: 1px dashed #cfac58; border-radius: 14px; text-align: center; color: var(--muted); }
+    .empty { padding: 34px 16px; background: var(--surface); border: 1px dashed var(--button-border); border-radius: 20px; text-align: center; color: var(--muted); }
+    .catalog { margin-top: 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); padding: clamp(14px, 3vw, 22px); }
+    .catalog-heading, .catalog-controls, .catalog-entry, .catalog-pagination { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .catalog-heading { justify-content: space-between; margin-bottom: 14px; }
+    .catalog a { color: var(--accent); font-size: 13px; font-weight: 700; text-underline-offset: 3px; }
+    .file-button { display: inline-flex; align-items: center; cursor: pointer; }
+    .file-button:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .catalog-controls > input { width: min(240px, 100%); }
+    .catalog-summary { margin: 12px 0; font-size: 13px; color: var(--muted); }
+    .catalog-chart { display: grid; gap: 5px; margin: 16px 0; max-width: 520px; }
+    .catalog-chart h3 { font-size: 14px; margin-bottom: 4px; }
+    .chart-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 62px; align-items: center; gap: 8px; font-size: 12px; }
+    .chart-row progress { margin: 0; }
+    .catalog-list { display: grid; margin: 0; padding: 0; list-style: none; }
+    .catalog-entry { padding: 10px 0; border-top: 1px solid var(--line); justify-content: space-between; }
+    .catalog-entry strong { font-size: 14px; }
+    .catalog-entry span { color: var(--muted); font-size: 12px; }
+    .catalog-entry .button { margin-left: auto; }
+    .catalog-pagination { justify-content: flex-end; margin-top: 10px; }
     #storage-note { margin-bottom: 10px; color: #8b400b; font-size: 13px; }
     .field-note { color: var(--muted); font-size: 12px; }
     dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 30px); border: 1px solid var(--line); border-radius: 16px; color: var(--text); background: #fffdf5; padding: 22px; }
@@ -122,6 +153,25 @@
     <p id="storage-note" role="status" hidden></p>
     <p id="feedback" role="status" class="sr-only"></p>
     <div id="families"></div>
+    <section class="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-heading">
+        <h2 id="catalog-title">카드 카탈로그</h2>
+        <a href="https://pokemoncard.co.kr/cards" target="_blank" rel="noopener">공식 카드 검색 ↗</a>
+      </div>
+      <div class="catalog-controls">
+        <label class="button file-button">JSON 불러오기<input class="sr-only" type="file" id="catalog-file" accept=".json,application/json"></label>
+        <button type="button" class="button" id="catalog-example">151 예시 데이터 열기</button>
+        <input type="search" id="catalog-search" placeholder="이름, 세트, 번호, 레어도" aria-label="카탈로그 검색" hidden>
+      </div>
+      <p class="catalog-summary" id="catalog-summary" role="status">JSON 파일을 불러오거나 151 예시 데이터를 열어보세요.</p>
+      <div class="catalog-chart" id="catalog-chart" hidden></div>
+      <ul class="catalog-list" id="catalog-list"></ul>
+      <div class="catalog-pagination" id="catalog-pagination" hidden>
+        <button type="button" class="button" id="catalog-prev">이전</button>
+        <span class="field-note" id="catalog-page"></span>
+        <button type="button" class="button" id="catalog-next">다음</button>
+      </div>
+    </section>
   </main>
   <dialog id="editor" aria-labelledby="editor-title">
     <form id="card-form">
@@ -137,7 +187,7 @@
       <label class="field">수집 구분<select name="group"><option value="basic">기본 수집</option><option value="extra">추가 수집</option></select></label>
       <p class="field-note" id="basic-note" hidden>해당 진화 단계에 기본 카드가 등록되어 있으면 새 카드로 교체됩니다.</p>
       <label class="field">레어도 또는 카드 표기<input name="rarity" type="text" placeholder="예: AR, SAR, ex" maxlength="16" required></label>
-      <label class="field">카드 번호<input name="number" type="text" placeholder="예: SV2a 166/165" maxlength="32" required></label>
+      <label class="field">카드 번호<input name="number" type="text" placeholder="예: SV2a 166/165" maxlength="80" required></label>
       <label><input type="checkbox" name="owned"> 보유 중</label>
       <p id="form-error" role="alert" hidden></p>
       <div class="actions">
@@ -169,6 +219,14 @@
     const stageSelect = byId('stage-select');
     const newFamilyFields = byId('new-family');
     const formError = byId('form-error');
+    const catalogSearch = byId('catalog-search');
+    const catalogSummary = byId('catalog-summary');
+    const catalogChart = byId('catalog-chart');
+    const catalogList = byId('catalog-list');
+    const catalogPageSize = 20;
+    let catalog = [];
+    let catalogPage = 0;
+    let catalogSource = '';
     let { families, cards } = loadCollection();
 
     function showStorageNote(message) {
@@ -216,6 +274,113 @@
       if (content !== undefined) node.textContent = content;
       return node;
     }
+
+    function readCatalog(data, source) {
+      const entries = Array.isArray(data) ? data : data?.cards;
+      if (!Array.isArray(entries) || !entries.length) throw new Error('카드 목록이 비어 있거나 JSON 형식이 맞지 않아요.');
+      catalog = entries.map((entry, index) => {
+        const fields = ['name', 'set', 'number'];
+        if (!fields.every((key) => typeof entry?.[key] === 'string' && entry[key].trim())) {
+          throw new Error(`${index + 1}번째 카드에 name, set, number를 입력해 주세요.`);
+        }
+        const name = entry.name.trim();
+        const set = entry.set.trim();
+        const number = entry.number.trim();
+        const rarity = typeof entry.rarity === 'string' ? entry.rarity.trim() : '';
+        const type = ['trainer', 'energy'].includes(entry.type) ? entry.type : 'pokemon';
+        const officialId = typeof entry.officialId === 'string' && /^[a-z\d]+$/i.test(entry.officialId) ? entry.officialId : '';
+        return { name, set, number, rarity, type, officialId, query: normalize(`${name} ${set} ${number} ${rarity}`) };
+      });
+      catalogSource = source;
+      catalogPage = 0;
+      catalogSearch.value = '';
+      catalogSearch.hidden = false;
+      renderCatalog();
+    }
+
+    function normalize(value) {
+      return value.toLowerCase().replace(/\s+/g, '');
+    }
+
+    function renderCatalogChart(entries) {
+      const counts = new Map();
+      for (const card of entries) {
+        const rarity = card.rarity || '미표기';
+        counts.set(rarity, (counts.get(rarity) || 0) + 1);
+      }
+      catalogChart.hidden = !entries.length;
+      catalogChart.replaceChildren(element('h3', '', '레어도별 카드 수'));
+      for (const [rarity, count] of [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
+        const row = element('div', 'chart-row');
+        const bar = element('progress');
+        bar.max = entries.length;
+        bar.value = count;
+        bar.setAttribute('aria-label', `${rarity} ${count}장`);
+        row.append(element('span', '', rarity), bar, element('span', '', `${count.toLocaleString('ko-KR')}장`));
+        catalogChart.append(row);
+      }
+    }
+
+    function renderCatalog() {
+      const query = normalize(catalogSearch.value);
+      const filtered = query ? catalog.filter((card) => card.query.includes(query)) : catalog;
+      const pages = Math.ceil(filtered.length / catalogPageSize);
+      catalogSummary.textContent = `${catalogSource} · ${filtered.length.toLocaleString('ko-KR')}장${query ? ` / 전체 ${catalog.length.toLocaleString('ko-KR')}장` : ''}`;
+      renderCatalogChart(filtered);
+      const offset = catalogPage * catalogPageSize;
+      catalogList.replaceChildren(...filtered.slice(offset, offset + catalogPageSize).map((card) => {
+        const row = element('li', 'catalog-entry');
+        row.append(element('strong', '', card.name), element('span', '', [card.set, card.number, card.rarity].filter(Boolean).join(' · ')));
+        if (card.officialId) {
+          const link = element('a', '', '공식 정보 ↗');
+          link.href = `https://pokemoncard.co.kr/cards/detail/${card.officialId}`;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          row.append(link);
+        }
+        if (card.type === 'pokemon') {
+          const button = element('button', 'button', '등록');
+          button.type = 'button';
+          button.setAttribute('aria-label', `${card.name} ${card.number} 등록`);
+          button.addEventListener('click', () => openEditor(card));
+          row.append(button);
+        }
+        return row;
+      }));
+      byId('catalog-pagination').hidden = pages <= 1;
+      byId('catalog-page').textContent = `${catalogPage + 1} / ${pages}`;
+      byId('catalog-prev').disabled = catalogPage === 0;
+      byId('catalog-next').disabled = catalogPage + 1 >= pages;
+    }
+
+    const catalogInput = byId('catalog-file');
+    catalogInput.addEventListener('change', async () => {
+      const file = catalogInput.files[0];
+      catalogInput.value = '';
+      if (!file) return;
+      try {
+        const source = await file.text();
+        readCatalog(JSON.parse(source), file.name);
+      } catch (error) {
+        catalogSummary.textContent = error instanceof SyntaxError ? 'JSON을 읽지 못했어요. 파일 형식을 확인해 주세요.' : error.message;
+      }
+    });
+    const exampleButton = byId('catalog-example');
+    exampleButton.addEventListener('click', async () => {
+      exampleButton.disabled = true;
+      try {
+        const response = await fetch('./cards-151-example.json');
+        if (!response.ok) throw new Error('Example unavailable');
+        readCatalog(await response.json(), '포켓몬 카드 151 · 예시 발췌');
+      } catch {
+        catalogSummary.textContent = '예시 파일을 열 수 없어요. 로컬에서 실행 중이면 JSON 불러오기로 예시 파일을 선택해 주세요.';
+      } finally {
+        exampleButton.disabled = false;
+      }
+    });
+    catalogSearch.addEventListener('input', () => { catalogPage = 0; renderCatalog(); });
+    byId('catalog-prev').addEventListener('click', () => { catalogPage -= 1; renderCatalog(); });
+    byId('catalog-next').addEventListener('click', () => { catalogPage += 1; renderCatalog(); });
 
     function countOwned(collection) {
       return collection.filter((card) => card.owned).length;
@@ -350,17 +515,29 @@
     form.elements.group.addEventListener('change', () => {
       byId('basic-note').hidden = form.elements.group.value !== 'basic';
     });
-    byId('add').addEventListener('click', () => {
+    function openEditor(card) {
       form.reset();
       familySelect.replaceChildren(
         ...families.map((family) => new Option(family.stages.join(' → '), family.id)),
         new Option('+ 새 진화 라인', newFamilyValue)
       );
-      updateStageSelect();
+      if (card) {
+        const pokemon = card.name.replace(/\s+(?:ex|GX|V(?:MAX|STAR)?|EX)$/i, '');
+        const matchingFamily = families.find((family) => family.stages.includes(pokemon));
+        familySelect.value = matchingFamily?.id || newFamilyValue;
+        form.elements.number.value = `${card.set} ${card.number}`.slice(0, form.elements.number.maxLength);
+        form.elements.rarity.value = card.rarity.slice(0, form.elements.rarity.maxLength);
+        if (['AR', 'SAR', 'SR', 'UR', 'RR'].includes(card.rarity)) form.elements.group.value = 'extra';
+        updateStageSelect();
+        if (matchingFamily) stageSelect.value = matchingFamily.stages.indexOf(pokemon);
+      } else {
+        updateStageSelect();
+      }
       formError.hidden = true;
       byId('basic-note').hidden = form.elements.group.value !== 'basic';
       editor.showModal();
-    });
+    }
+    byId('add').addEventListener('click', () => openEditor());
     byId('cancel').addEventListener('click', () => editor.close());
     function showFormError(message) {
       formError.textContent = message;
