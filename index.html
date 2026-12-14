@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>포켓몬 카드 진화도감</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+      --navy: #142943;
+      --muted: #51647b;
+      --line: #dbe5ef;
+      --blue: #2358cb;
+      --background: #edf3fa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--navy); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #426bf0; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1100px, calc(100% - 40px)); margin-inline: auto; }
+    header { color: #fff; background: #142943; padding: 42px 0 64px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(28px, 5vw, 46px); letter-spacing: -.055em; }
+    header p { margin-top: 12px; color: #d3dff1; font-size: 14px; line-height: 1.6; }
+    main { padding-bottom: 48px; }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: -30px; }
+    .stat, .family { border: 1px solid var(--line); background: #fff; border-radius: 16px; }
+    .stat { padding: 18px; min-width: 0; }
+    .stat p { color: var(--muted); font-size: 13px; }
+    .stat strong { display: block; margin-top: 6px; font-size: clamp(20px, 3.6vw, 30px); letter-spacing: -.04em; }
+    progress { display: block; width: 100%; height: 6px; margin-top: 11px; border: 0; border-radius: 8px; background: #e7eef7; accent-color: var(--blue); }
+    progress::-webkit-progress-bar { background: #e7eef7; border-radius: 8px; }
+    progress::-webkit-progress-value { background: var(--blue); border-radius: 8px; }
+    progress::-moz-progress-bar { background: var(--blue); border-radius: 8px; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 28px 0 14px; }
+    h2 { font-size: 24px; letter-spacing: -.04em; }
+    .filters, .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filters label { display: flex; align-items: center; gap: 6px; color: var(--navy); font-size: 13px; cursor: pointer; }
+    input[type=checkbox] { accent-color: var(--blue); cursor: pointer; width: 17px; height: 17px; margin: 0; }
+    label, .field { min-width: 0; }
+    select, input[type=text], input[type=search] { min-height: 40px; width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--navy); }
+    .filters input[type=search] { width: min(200px, 100%); }
+    .button { min-height: 40px; padding: 8px 13px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--navy); font-weight: 700; font-size: 13px; }
+    .primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .family { overflow: hidden; margin-bottom: 16px; }
+    .family-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; flex-wrap: wrap; border-bottom: 1px solid var(--line); background: var(--tint); }
+    .family h3 { font-size: 18px; letter-spacing: -.04em; }
+    .family-progress { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill { white-space: nowrap; border-radius: 20px; padding: 4px 9px; background: #fff; color: var(--navy); font-size: 11px; font-weight: 700; }
+    .pill.complete { color: #125b41; background: #dcf5e9; }
+    .matrix { display: grid; grid-template-columns: 98px repeat(3, minmax(0, 1fr)); }
+    .stage, .row-label, .cell { border-bottom: 1px solid var(--line); padding: 12px 10px; }
+    .stage, .cell { border-left: 1px solid var(--line); }
+    .stage { background: #f8fafd; }
+    .stage-name { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+    .stage strong { font-size: 14px; overflow-wrap: anywhere; }
+    .row-label { align-content: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .cell { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+    .matrix > :nth-last-child(-n+4) { border-bottom: 0; }
+    .card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 8px; min-height: 52px; background: #f8fafc; border: 1px dashed #aebed0; border-radius: 9px; cursor: pointer; }
+    .card:has(input:checked) { background: #edf7ff; border: 1px solid #b9d5f3; }
+    .card:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .rarity { display: block; font-size: 13px; font-weight: 750; }
+    .number { display: block; overflow-wrap: anywhere; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .status, .empty-cell { font-size: 11px; color: var(--muted); }
+    .empty { padding: 26px 16px; background: #fff; border: 1px solid var(--line); border-radius: 14px; text-align: center; color: var(--muted); }
+    #storage-note { margin-bottom: 10px; color: #8b400b; font-size: 13px; }
+    .sample-note { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+    .sample-note button { padding: 4px 0; border: 0; background: transparent; color: var(--blue); text-decoration: underline; }
+    dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 30px); border: 1px solid var(--line); border-radius: 16px; color: var(--navy); padding: 22px; }
+    dialog::backdrop { background: #14294388; }
+    form { display: grid; gap: 12px; }
+    .field { display: grid; gap: 5px; font-size: 13px; }
+    .actions { justify-content: flex-end; }
+    #form-error { color: #a02b2b; font-size: 13px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 620px) {
+      .wrap { width: calc(100% - 24px); }
+      .stat { padding: 11px 8px; }
+      .stat p { font-size: 11px; }
+      .summary { gap: 6px; }
+      .matrix { grid-template-columns: 52px repeat(3, minmax(0, 1fr)); }
+      .stage, .row-label, .cell { padding: 8px 4px; }
+      .row-label { font-size: 10px; text-align: center; }
+      .stage strong { font-size: 12px; }
+      .card { grid-template-columns: 1fr auto; padding: 5px; gap: 3px; }
+      .card input { grid-column: 2; grid-row: 1; }
+      .card .status { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>포켓몬 카드 진화도감</h1>
+      <p>기본부터 2진화까지, 내가 모으는 카드와 빈자리를 확인하세요.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="summary" aria-label="수집 현황" aria-live="polite">
+      <div class="stat"><p>기본 수집</p><strong id="basic-count"></strong><progress id="basic-progress" aria-label="기본 수집률"></progress></div>
+      <div class="stat"><p>추가 수집</p><strong id="extra-count"></strong><progress id="extra-progress" aria-label="추가 수집률"></progress></div>
+      <div class="stat"><p>완성한 진화 라인</p><strong id="family-count"></strong><progress id="family-progress" aria-label="진화 라인 완성률"></progress></div>
+    </section>
+    <div class="toolbar">
+      <h2>진화 라인</h2>
+      <div class="filters">
+        <input type="search" id="search" placeholder="포켓몬 이름 검색" aria-label="포켓몬 이름 검색">
+        <label><input type="checkbox" id="missing"> 미보유만</label>
+        <button type="button" class="button primary" id="add">+ 카드 등록</button>
+      </div>
+    </div>
+    <p id="storage-note" role="status" hidden></p>
+    <div class="sample-note" id="sample-note" hidden><span>예시 카드가 포함되어 있어요.</span><button type="button" id="clear-samples">예시 카드 지우기</button></div>
+    <p id="feedback" role="status" class="sr-only"></p>
+    <div id="families"></div>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="card-form">
+      <h2 id="editor-title">카드 등록</h2>
+      <label class="field">진화 라인<select id="family-select" name="family" required></select></label>
+      <label class="field">진화 단계<select id="stage-select" name="stage" required></select></label>
+      <label class="field">수집 구분<select name="group"><option value="extra">추가 수집</option><option value="basic">기본 수집</option></select></label>
+      <p class="sample-note" id="basic-note" hidden>해당 진화 단계에 기본 카드가 등록되어 있으면 새 카드로 교체됩니다.</p>
+      <label class="field">레어도 또는 카드 표기<input name="rarity" type="text" placeholder="예: AR, SAR, ex" maxlength="16" required></label>
+      <label class="field">카드 번호<input name="number" type="text" placeholder="예: SV2a 166/165" maxlength="32" required></label>
+      <label><input type="checkbox" name="owned"> 보유 중</label>
+      <p id="form-error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="button" id="cancel">취소</button>
+        <button type="submit" class="button primary">등록</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    'use strict';
+
+    const families = [
+      { id: 'bulbasaur', stages: ['이상해씨', '이상해풀', '이상해꽃'], tint: '#edf8f3' },
+      { id: 'charmander', stages: ['파이리', '리자드', '리자몽'], tint: '#fff3e9' },
+      { id: 'magikarp', stages: ['잉어킹', '갸라도스'], tint: '#edf4fd' }
+    ];
+    const stageNames = ['기본', '1진화', '2진화'];
+    const groups = { basic: '기본 수집', extra: '추가 수집' };
+    const storageKey = 'pokemon-evolution-dashboard-v1';
+    // 예시 카드 번호와 보유 상태. 실제 소장 카드는 카드 등록에서 입력합니다.
+    const demoCards = [
+      ['bulbasaur', 0, 'basic', 'C', '예시 01', true],
+      ['bulbasaur', 1, 'basic', 'U', '예시 02', true],
+      ['bulbasaur', 2, 'basic', 'R', '예시 03', true],
+      ['bulbasaur', 0, 'extra', 'AR', '예시 04', true],
+      ['bulbasaur', 1, 'extra', 'AR', '예시 05', false],
+      ['bulbasaur', 2, 'extra', 'SAR', '예시 06', false],
+      ['charmander', 0, 'basic', 'C', '예시 07', true],
+      ['charmander', 1, 'basic', 'U', '예시 08', false],
+      ['charmander', 2, 'basic', 'R', '예시 09', true],
+      ['charmander', 0, 'extra', 'AR', '예시 10', false],
+      ['charmander', 2, 'extra', 'ex', '예시 11', true],
+      ['charmander', 2, 'extra', 'SAR', '예시 12', false],
+      ['magikarp', 0, 'basic', 'C', '예시 13', true],
+      ['magikarp', 1, 'basic', 'R', '예시 14', false],
+      ['magikarp', 0, 'extra', 'AR', '예시 15', false]
+    ].map(([family, stage, group, rarity, number, owned], index) => ({
+      id: `example-${index + 1}`, family, stage, group, rarity, number, owned
+    }));
+
+    const byId = (id) => document.getElementById(id);
+    const list = byId('families');
+    const search = byId('search');
+    const missing = byId('missing');
+    const editor = byId('editor');
+    const form = byId('card-form');
+    const familySelect = byId('family-select');
+    const stageSelect = byId('stage-select');
+    const formError = byId('form-error');
+    let cards = loadCards();
+
+    function showStorageNote(message) {
+      const note = byId('storage-note');
+      note.textContent = message;
+      note.hidden = false;
+    }
+
+    function loadCards() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved === null) return demoCards;
+        const collection = JSON.parse(saved);
+        if (!Array.isArray(collection)) throw new Error('Invalid collection');
+        return collection;
+      } catch {
+        showStorageNote('브라우저의 저장 기록을 불러오지 못했어요. 예시 카드를 표시합니다.');
+        return demoCards;
+      }
+    }
+
+    function saveCards() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(cards));
+        byId('storage-note').hidden = true;
+      } catch {
+        showStorageNote('브라우저에 저장하지 못했어요. 이 화면을 닫으면 변경 내용이 사라질 수 있습니다.');
+      }
+    }
+
+    function element(tag, className, content) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (content !== undefined) node.textContent = content;
+      return node;
+    }
+
+    function countOwned(collection) {
+      return collection.filter((card) => card.owned).length;
+    }
+
+    function isComplete(family) {
+      return family.stages.every((name, stage) => cards.some((card) =>
+        card.family === family.id && card.stage === stage && card.group === 'basic' && card.owned
+      ));
+    }
+
+    function setStat(id, owned, total) {
+      byId(`${id}-count`).textContent = `${owned} / ${total}`;
+      const progress = byId(`${id}-progress`);
+      progress.max = total || 1;
+      progress.value = owned;
+    }
+
+    function updateSummary() {
+      for (const group of Object.keys(groups)) {
+        const collection = cards.filter((card) => card.group === group);
+        setStat(group, countOwned(collection), collection.length);
+      }
+      setStat('family', families.filter(isComplete).length, families.length);
+    }
+
+    function makeCard(card, pokemon) {
+      const label = element('label', 'card');
+      const checkbox = element('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = card.owned;
+      checkbox.dataset.card = card.id;
+      checkbox.setAttribute('aria-label', `${pokemon} ${card.rarity} ${card.number} 보유`);
+      const details = element('span');
+      details.append(element('span', 'rarity', card.rarity), element('span', 'number', card.number));
+      label.append(checkbox, details, element('span', 'status', card.owned ? '보유' : '미보유'));
+      return label;
+    }
+
+    function makeFamily(family, collection, visibleCards) {
+      const section = element('section', 'family');
+      section.style.setProperty('--tint', family.tint);
+      const heading = element('div', 'family-header');
+      const stats = element('div', 'family-progress');
+      const basic = collection.filter((card) => card.group === 'basic');
+      const extra = collection.filter((card) => card.group === 'extra');
+      const complete = isComplete(family);
+      stats.append(
+        element('span', complete ? 'pill complete' : 'pill', `기본 ${countOwned(basic)}/${family.stages.length}${complete ? ' · 완성' : ''}`),
+        element('span', 'pill', `추가 ${countOwned(extra)}/${extra.length}`)
+      );
+      heading.append(element('h3', '', `${family.stages[0]} 진화 라인`), stats);
+
+      const matrix = element('div', 'matrix');
+      matrix.append(element('div', 'stage'));
+      stageNames.forEach((stage, index) => {
+        const column = element('div', 'stage');
+        column.append(element('span', 'stage-name', stage), element('strong', '', family.stages[index] || '—'));
+        matrix.append(column);
+      });
+      for (const [group, title] of Object.entries(groups)) {
+        matrix.append(element('div', 'row-label', title));
+        stageNames.forEach((stageName, stage) => {
+          const cell = element('div', 'cell');
+          const matching = visibleCards.filter((card) => card.group === group && card.stage === stage);
+          const pokemon = family.stages[stage];
+          if (matching.length) {
+            cell.append(...matching.map((card) => makeCard(card, pokemon)));
+          } else {
+            const message = !pokemon ? '해당 없음' : missing.checked && collection.some((card) =>
+              card.group === group && card.stage === stage
+            ) ? '모두 보유' : '등록 카드 없음';
+            cell.append(element('span', 'empty-cell', message));
+          }
+          matrix.append(cell);
+        });
+      }
+      section.append(heading, matrix);
+      return section;
+    }
+
+    function render() {
+      updateSummary();
+      byId('sample-note').hidden = !cards.some((card) => card.id.startsWith('example-'));
+      const query = search.value.trim().replace(/\s+/g, '');
+      const sections = [];
+      for (const family of families) {
+        if (!family.stages.some((pokemon) => pokemon.includes(query))) continue;
+        const collection = cards.filter((card) => card.family === family.id);
+        const visibleCards = missing.checked ? collection.filter((card) => !card.owned) : collection;
+        if (missing.checked && !visibleCards.length) continue;
+        sections.push(makeFamily(family, collection, visibleCards));
+      }
+      list.replaceChildren(...sections);
+      if (!sections.length) {
+        list.append(element('p', 'empty', query ? '조건에 맞는 진화 라인이 없어요.' : '미보유 카드가 없어요.'));
+      }
+    }
+
+    search.addEventListener('input', render);
+    missing.addEventListener('change', render);
+    byId('clear-samples').addEventListener('click', () => {
+      cards = cards.filter((card) => !card.id.startsWith('example-'));
+      saveCards();
+      render();
+      byId('add').focus();
+      byId('feedback').textContent = '예시 카드를 지웠어요.';
+    });
+    list.addEventListener('change', (event) => {
+      const input = event.target;
+      const card = cards.find((item) => item.id === input.dataset.card);
+      if (!card) return;
+      card.owned = input.checked;
+      saveCards();
+      byId('feedback').textContent = `${input.getAttribute('aria-label')} 상태를 ${card.owned ? '보유' : '미보유'}로 변경했어요.`;
+      render();
+      const updated = [...list.querySelectorAll('[data-card]')].find((item) => item.dataset.card === card.id);
+      (updated || missing).focus({ preventScroll: true });
+    });
+
+    familySelect.replaceChildren(...families.map((family) => new Option(family.stages.join(' → '), family.id)));
+    function updateStageSelect() {
+      const family = families.find((item) => item.id === familySelect.value);
+      stageSelect.replaceChildren(...family.stages.map((name, index) => new Option(`${stageNames[index]} · ${name}`, index)));
+    }
+    familySelect.addEventListener('change', updateStageSelect);
+    form.elements.group.addEventListener('change', () => {
+      byId('basic-note').hidden = form.elements.group.value !== 'basic';
+    });
+    byId('add').addEventListener('click', () => {
+      form.reset();
+      updateStageSelect();
+      formError.hidden = true;
+      byId('basic-note').hidden = true;
+      editor.showModal();
+    });
+    byId('cancel').addEventListener('click', () => editor.close());
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const family = data.get('family');
+      const stage = Number(data.get('stage'));
+      const group = data.get('group');
+      const rarity = data.get('rarity').trim();
+      const number = data.get('number').trim();
+      const owned = data.has('owned');
+      if (!rarity || !number) {
+        formError.textContent = '레어도와 카드 번호를 입력해 주세요.';
+        formError.hidden = false;
+        return;
+      }
+      const duplicate = cards.find((card) => card.family === family && card.stage === stage &&
+        card.number.toLowerCase() === number.toLowerCase() && card.rarity.toLowerCase() === rarity.toLowerCase());
+      if (duplicate) {
+        formError.textContent = '같은 카드가 이미 등록되어 있어요.';
+        formError.hidden = false;
+        return;
+      }
+      const newCard = { id: crypto.randomUUID(), family, stage, group, rarity, number, owned };
+      // 기본 수집에는 단계별 대표 카드가 한 장 들어갑니다.
+      if (group === 'basic') {
+        cards = cards.filter((card) => !(card.family === family && card.stage === stage && card.group === 'basic'));
+      }
+      cards.push(newCard);
+      saveCards();
+      editor.close();
+      search.value = '';
+      missing.checked = false;
+      render();
+      const registered = [...list.querySelectorAll('[data-card]')].find((item) => item.dataset.card === newCard.id);
+      registered.focus();
+      byId('feedback').textContent = '카드를 등록했어요.';
+    });
+
+    render();
+  </script>
+</body>
+</html>
