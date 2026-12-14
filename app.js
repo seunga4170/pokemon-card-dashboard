@@ -73,6 +73,38 @@ const normalize = s => s.toLowerCase().replace(/\s/g,'');
 function matchesCard(card,q) {
   return card && normalize(card.name+' '+card.number+' '+card.rarity).includes(q);
 }
+// Card objects identify individual slots even in filtered search results.
+const marked=new Set();
+let deleting=false;
+function markedCount() {
+  return [...marked].reduce((sum,card)=>sum+card.qty,0);
+}
+function updateSelection() {
+  $('selectionCount').textContent=marked.size ? marked.size+'칸 · '+markedCount()+'장 선택' : '삭제할 카드를 선택하세요';
+  $('askRemoval').disabled=!marked.size;
+}
+function setDeletion(enabled) {
+  deleting=enabled;
+  marked.clear();
+  $('selectionBar').hidden=!enabled;
+  $('deleteMode').hidden=enabled;
+  $('open').disabled=$('edit').disabled=enabled;
+  updateSelection();
+}
+$('deleteMode').onclick=()=>{setDeletion(true);render()};
+$('cancelSelection').onclick=()=>{setDeletion(false);render()};
+$('askRemoval').onclick=()=>{
+  $('removeInfo').textContent='선택한 '+marked.size+'칸의 카드 '+markedCount()+'장을 모두 삭제할까요? 같은 칸에 여러 장이 있으면 함께 삭제되며 되돌릴 수 없어요.';
+  $('removeCards').showModal();
+};
+$('finishRemoval').onclick=()=>{
+  const count=markedCount();
+  if(!count || !save(owned.map(card=>marked.has(card)?null:card)))return;
+  $('removeCards').close();
+  setDeletion(false);
+  render();
+  notice('카드 '+count+'장을 삭제했어요.');
+};
 function render() {
   const q = normalize($('filter').value);
   const cards = q ? owned.filter(c => matchesCard(c,q)) : owned;
@@ -82,8 +114,8 @@ function render() {
 
   $('prev').disabled = !page;
   $('next').disabled = page+1 === pages;
-  $('minus').disabled = !!q || pages===1 || cards.slice(page*size,page*size+size).some(Boolean);
-  $('plus').disabled = !!q;
+  $('minus').disabled = deleting || !!q || pages===1 || cards.slice(page*size,page*size+size).some(Boolean);
+  $('plus').disabled = deleting || !!q;
   $('page').textContent = (q ? '검색 ' : '') + (page+1)+' / '+pages;
   $('slots').replaceChildren();
   for (let i=0;i<size;i++) {
@@ -114,7 +146,19 @@ function render() {
     } else {
       slot.innerHTML='<i class="ball"></i><span>＋</span>';
     }
-    if (!q) allowDrag(slot,page*size+i,c);
+    if (deleting && c) {
+      slot.setAttribute('aria-pressed',String(marked.has(c)));
+      slot.onclick=()=>{
+        if(marked.has(c)) marked.delete(c);
+        else marked.add(c);
+        slot.setAttribute('aria-pressed',String(marked.has(c)));
+        updateSelection();
+      };
+    } else if(deleting) {
+      slot.disabled=true;
+      slot.replaceChildren();
+      slot.setAttribute('aria-label','빈칸');
+    } else if (!q) allowDrag(slot,page*size+i,c);
     $('slots').append(slot);
   }
 }
@@ -367,6 +411,7 @@ function showLibrary() {
   $('shelf').append(add);
 }
 function navigate() {
+  setDeletion(false);
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   const [route,number]=location.hash.split('/slot/');
   active=books.findIndex(book=>route==='#binder-'+book.id);

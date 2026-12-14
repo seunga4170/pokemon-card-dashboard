@@ -213,3 +213,16 @@ footer,p{line-height:1.6}
 #clearBatch{color:#b12530}
 .choice[data-order]:after{content:attr(data-order);position:absolute;top:4px;left:4px;background:#ffde00;border:2px solid #222c3a;border-radius:20px;font-size:15px;font-weight:800;min-width:26px;line-height:26px}
 @media(max-height:800px){#picker .fields{margin-top:8px}#picker #status{margin:8px 0}#picker footer{margin:6px 0}}
+.toolbar a{margin-right:auto}
+#deleteMode{color:#b12530}
+#selectionBar{position:sticky;top:8px;z-index:3;background:white;border:2px solid #da343c;border-radius:18px;display:flex;align-items:center;gap:6px;padding:9px;margin-bottom:14px;font-size:14px}
+#selectionCount{flex:1}
+#selectionBar button{padding:8px 10px;white-space:nowrap}
+#askRemoval,#finishRemoval{color:white;background:#be2530;border-color:#be2530}
+#removeCards{width:min(400px,94%)}
+#removeInfo{font-size:16px;line-height:1.7}
+#removeCards form{display:flex;justify-content:flex-end;gap:10px}
+.slot[aria-pressed]:before{content:"";position:absolute;top:5px;left:5px;width:24px;height:24px;border-radius:50%;border:2px solid #27384b;background:white;color:white;line-height:24px}
+.slot[aria-pressed=true]{outline:3px solid #be2530;outline-offset:1px}
+.slot[aria-pressed=true]:before{content:"✓";background:#be2530;border-color:white}
+@media(max-width:390px){.toolbar{gap:5px;font-size:14px}.toolbar button{padding:7px 9px}#selectionBar{font-size:13px}}
