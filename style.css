@@ -190,3 +190,16 @@ footer,p{line-height:1.6}
   .wishBar{margin:6px 0}
   #wishList{margin:6px 0 0}
 }
+#scan{margin-top:12px;width:100%;background:#eaf3ff;color:#174f98;border-color:#bdd8fa}
+#scan small{font-size:12px;padding:3px 8px}
+#scanner{width:min(440px,96%);text-align:center}
+#frame{margin:auto;width:min(66%,28dvh);aspect-ratio:5/7;display:grid;place-items:center;border-radius:14px;overflow:hidden;background:#f1f5f9;outline:3px dashed #9fb4ce}
+#frame>*{grid-area:1/1}
+#camera,#photo{width:100%;height:100%;min-height:0;min-width:0}
+#camera{object-fit:cover}
+#hint{font-size:14px}
+#prediction{font-weight:700;color:#1855a0}
+.scanActions,#suggestions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#scanner button:not(.close){padding:10px 14px;font-size:14px}
+#suggestions:not(:empty){margin-top:16px}
+#scanner footer{margin:14px 0 0;font-size:12px}
