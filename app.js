@@ -1,7 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const db = window.cardsData || [];
-const key = 'pokemon-binder-v3';
+const key = 'pokemon-library-v1';
+let books = [], active = -1, snapshot;
+const colors = {'빨강':'#da343c','주황':'#f67831','노랑':'#ffda21','초록':'#24a47a','하늘':'#42bade','파랑':'#275bb7','보라':'#8551c9','분홍':'#ed719d','검정':'#343e50'};
 const picker = $('picker'), detail = $('detail');
 const size = 9;
 let owned = [], page = 0, selected, timer, writable = true;
@@ -10,8 +12,8 @@ function notice(message) {
   $('notice').textContent = message;
   timer = setTimeout(() => $('notice').textContent = '', 3500);
 }
-try {
-  const saved = localStorage.getItem(key) ?? localStorage.getItem('pokemon-binder-v2');
+function migrate() {
+  const saved = localStorage.getItem('pokemon-binder-v3') ?? localStorage.getItem('pokemon-binder-v2');
   if (saved) owned = JSON.parse(saved);
   else {
     const old = JSON.parse(localStorage.getItem('pokemon-evolution-dashboard-v1') || '{}');
@@ -23,21 +25,38 @@ try {
   }
   if (!Array.isArray(owned)) throw Error();
   while (!owned.length || owned.length % size) owned.push(null);
+  return [{name:'내 바인더', color:colors.빨강, slots:owned}];
+}
+try {
+  snapshot = localStorage.getItem(key);
+  books = snapshot === null ? migrate() : JSON.parse(snapshot);
+  if (!Array.isArray(books) || !books.every(b => typeof b.name==='string' && Array.isArray(b.slots) && b.slots.length && b.slots.length%size===0)) throw Error();
 } catch {
-  owned = [];
+  books = [];
   writable = false;
   notice('저장 기록을 읽지 못했어요. 브라우저 설정을 확인해 주세요.');
 }
-function save(next) {
+function storeBooks(next) {
   try {
     if (!writable) throw Error();
-    localStorage.setItem(key, JSON.stringify(next));
-    owned = next;
+    if (localStorage.getItem(key)!==snapshot) {
+      alert('다른 탭에서 바인더가 변경됐어요. 새로고침 후 다시 시도해 주세요.');
+      return false;
+    }
+    const data = JSON.stringify(next);
+    localStorage.setItem(key, data);
+    snapshot = data;
+    books = next;
     return true;
   } catch {
     alert('저장할 수 없어요. 브라우저의 저장 공간과 권한을 확인해 주세요.');
     return false;
   }
+}
+function save(next) {
+  if (active<0 || !storeBooks(books.map((book,i)=>i===active ? {...book,slots:next} : book))) return false;
+  owned=next;
+  return true;
 }
 function image(card) {
   const img = new Image();
@@ -203,4 +222,85 @@ $('next').onclick=()=>{page++;render()};
 $('filter').oninput=()=>{page=0;render()};
 
 document.querySelectorAll('.close').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
-render();
+function showLibrary() {
+  $('total').textContent=books.length+'개';
+  $('shelf').replaceChildren();
+  books.forEach((book,i)=>{
+    const link=document.createElement('a');
+    link.href='#binder-'+(i+1);
+    link.innerHTML='<div class="book"><i class="ball"></i></div><b></b><span></span>';
+    link.style.setProperty('--color',book.color);
+    link.querySelector('b').textContent=book.name;
+    const count=book.slots.reduce((n,c)=>n+(c?.qty || 0),0);
+    link.querySelector('span').textContent=count+'장 · '+book.slots.length/size+'페이지';
+    $('shelf').append(link);
+  });
+  const add=document.createElement('button');
+  add.innerHTML='<span>＋</span>바인더 추가';
+  add.onclick=()=>editBook(false);
+  $('shelf').append(add);
+}
+function navigate() {
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  const index=Number(location.hash.match(/^#binder-(\d+)$/)?.[1])-1;
+  active=books[index] ? index : -1;
+  $('library').hidden=$('create').hidden=active>=0;
+  $('inside').hidden=$('open').hidden=active<0;
+  if(active<0) showLibrary();
+  else {
+    const book=books[active];
+    owned=book.slots;
+    $('bookTitle').textContent=book.name;
+    $('inside').style.setProperty('--color',book.color);
+    reset();
+  }
+  window.scrollTo(0,0);
+}
+for(const [name,color] of Object.entries(colors)) {
+  const radio=document.createElement('input');
+  radio.type='radio';
+  radio.name='color';
+  radio.value=color;
+  radio.title=name;
+  radio.setAttribute('aria-label',name);
+  radio.style.backgroundColor=color;
+  radio.onchange=()=>$('sample').style.setProperty('--color',color);
+  $('palette').append(radio);
+}
+function editBook(editing) {
+  const book=editing ? books[active] : null;
+  $('editTitle').textContent=editing ? '표지 편집' : '바인더 추가';
+  $('bookName').value=book?.name ?? '';
+  $('bookName').setCustomValidity('');
+  const color=book?.color ?? Object.values(colors)[books.length%Object.keys(colors).length];
+  $('bookForm').elements.color.value=color;
+  $('sample').style.setProperty('--color',color);
+  $('submitBook').textContent=editing ? '저장' : '바인더 추가';
+  $('editor').showModal();
+}
+$('bookName').oninput=()=>$('bookName').setCustomValidity('');
+$('bookForm').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('bookName').value.trim();
+  if(!name) {
+    $('bookName').setCustomValidity('바인더 이름을 입력해 주세요.');
+    $('bookName').reportValidity();
+    return;
+  }
+  const color=$('bookForm').elements.color.value;
+  const next=books.slice();
+  if(active<0) next.push({name,color,slots:Array(size).fill(null)});
+  else next[active]={...books[active],name,color};
+  if(!storeBooks(next))return;
+  $('editor').close();
+  if(active<0) showLibrary();
+  else {
+    $('bookTitle').textContent=name;
+    $('inside').style.setProperty('--color',color);
+  }
+  notice(active<0 ? '바인더를 추가했어요.' : '표지를 저장했어요.');
+};
+$('create').onclick=()=>editBook(false);
+$('edit').onclick=()=>editBook(true);
+window.addEventListener('hashchange',navigate);
+navigate();

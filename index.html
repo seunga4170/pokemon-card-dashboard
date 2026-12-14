@@ -3,14 +3,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>포켓몬 카드 · 내 바인더</title>
-<link rel="stylesheet" href="style.css">
-<header><div class="wrap"><strong><i class="ball"></i>포켓몬 카드</strong><button class="yellow" id="open">＋ 카드 등록</button></div></header>
-<main class="wrap">
-<section><h1>내 바인더 <small id="count"></small></h1>
+<link rel="stylesheet" href="style.css?v=library1">
+<header><div class="wrap"><strong><i class="ball"></i>포켓몬 카드</strong><button class="yellow" id="create">＋ 바인더 추가</button><button hidden class="yellow" id="open">＋ 카드 등록</button></div></header>
+<main id="library" class="wrap">
+<section><h1>내 바인더 <small id="total"></small></h1></section>
+<div id="shelf"></div>
+<footer>바인더와 카드는 이 브라우저에 저장돼요.</footer>
+</main>
+<main id="inside" hidden class="wrap">
+<section class="toolbar"><a href="#library">‹ 바인더 목록</a><button id="edit">표지 편집</button></section>
+<section><h1><span id="bookTitle"></span> <small id="count"></small></h1>
 <input id="filter" type="search" aria-label="바인더 검색" placeholder="보유 카드 검색"></section>
 <div class="cover"><div class="sheet"><nav aria-label="페이지 관리"><button id="minus" title="현재 빈 페이지 삭제" aria-label="현재 빈 페이지 삭제">−</button><button id="prev" aria-label="이전 페이지">‹</button><b id="page"></b><button id="next" aria-label="다음 페이지">›</button><button id="plus" title="페이지 추가" aria-label="페이지 추가">＋</button></nav><div id="slots"></div></div></div>
 <footer>이 브라우저에 저장돼요 · <a href="https://pokemoncard.co.kr/cards" target="_blank" rel="noopener">공식 카드 검색 ↗</a></footer>
 </main>
+<dialog id="editor" aria-labelledby="editTitle">
+<section><h2 id="editTitle"></h2><button class="close" aria-label="닫기">×</button></section>
+<form id="bookForm">
+<div class="book" id="sample" aria-hidden="true"><i class="ball"></i></div>
+<label>바인더 이름<input id="bookName" required maxlength="24" placeholder="예) 피카츄 컬렉션" autocomplete="off" autofocus></label>
+<fieldset><legend>표지 색상</legend><div id="palette"></div></fieldset>
+<button class="yellow" id="submitBook">저장</button>
+</form>
+</dialog>
 <dialog id="picker" aria-labelledby="title">
 <section><h2 id="title">카드 등록</h2><button aria-label="닫기" class="close">×</button></section>
 <label class="position">등록 위치<select id="position"></select></label><div class="fields"><label>포켓몬 이름<input id="name" type="search" list="names" placeholder="예) 피카츄" autofocus autocomplete="off"></label>
@@ -25,5 +40,5 @@
 <div id="preview"></div><p id="info"></p><button id="more">한 장 추가</button> <button id="remove">한 장 삭제</button></dialog>
 <div id="notice" role="status"></div>
 <script src="cards.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=library1"></script>
 </html>
