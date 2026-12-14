@@ -1,9 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const db = window.cardsData || [];
-const key = 'pokemon-binder-v2';
+const key = 'pokemon-binder-v3';
 const picker = $('picker'), detail = $('detail');
-const mobile = matchMedia('(max-width:800px)');
+const size = 9;
 let owned = [], page = 0, selected, timer, writable = true;
 function notice(message) {
   clearTimeout(timer);
@@ -11,7 +11,7 @@ function notice(message) {
   timer = setTimeout(() => $('notice').textContent = '', 3500);
 }
 try {
-  const saved = localStorage.getItem(key);
+  const saved = localStorage.getItem(key) ?? localStorage.getItem('pokemon-binder-v2');
   if (saved) owned = JSON.parse(saved);
   else {
     const old = JSON.parse(localStorage.getItem('pokemon-evolution-dashboard-v1') || '{}');
@@ -22,6 +22,7 @@ try {
     }));
   }
   if (!Array.isArray(owned)) throw Error();
+  while (!owned.length || owned.length % size) owned.push(null);
 } catch {
   owned = [];
   writable = false;
@@ -49,21 +50,24 @@ function image(card) {
 }
 const normalize = s => s.toLowerCase().replace(/\s/g,'');
 function render() {
-  const cards = owned.filter(c => normalize(c.name+' '+c.number+' '+c.rarity).includes(normalize($('filter').value)));
-  const size = mobile.matches ? 9 : 10;
+  const q = normalize($('filter').value);
+  const cards = q ? owned.filter(c => c && normalize(c.name+' '+c.number+' '+c.rarity).includes(q)) : owned;
   const pages = Math.max(1, Math.ceil(cards.length/size));
   page = Math.min(page,pages-1);
-  $('count').textContent = owned.reduce((n,c) => n+c.qty,0) + '장';
-  $('page').textContent = (page+1)+' / '+pages;
+  $('count').textContent = owned.reduce((n,c) => n+(c?.qty || 0),0) + '장';
+
   $('prev').disabled = !page;
   $('next').disabled = page+1 === pages;
+  $('minus').disabled = !!q || pages===1 || cards.slice(page*size,page*size+size).some(Boolean);
+  $('plus').disabled = !!q;
+  $('page').textContent = (q ? '검색 ' : '') + (page+1)+' / '+pages;
   $('slots').replaceChildren();
   for (let i=0;i<size;i++) {
     const c = cards[page*size+i];
     const slot = document.createElement('button');
     slot.className = 'slot';
-    slot.onclick = openPicker;
-    slot.setAttribute('aria-label','카드 등록');
+    slot.onclick = () => openPicker(page*size+i);
+    slot.setAttribute('aria-label',(i+1)+'번 칸에 카드 등록');
     if (c) {
       slot.classList.add('full');
       slot.setAttribute('aria-label',c.name+' '+c.rarity+' '+c.number+' '+c.qty+'장');
@@ -75,15 +79,17 @@ function render() {
         slot.append(badge);
       }
       slot.onclick = () => showCard(c);
-    } else if (i===cards.length-page*size) {
-      slot.classList.add('first');
-      slot.innerHTML='<span><b>＋</b>카드 등록</span>';
-      if (!cards.length && $('filter').value) {
+    } else if (q) {
+      slot.disabled=true;
+      if (!cards.length && !i) {
+        slot.disabled=false;
         slot.textContent='결과 없음 · 초기화';
         slot.setAttribute('aria-label',slot.textContent);
         slot.onclick=reset;
       }
-    } else slot.innerHTML='<i class="ball"></i>';
+    } else {
+      slot.innerHTML='<i class="ball"></i><span>＋</span>';
+    }
     $('slots').append(slot);
   }
 }
@@ -96,9 +102,16 @@ function showCard(c) {
   $('heading').textContent=c.name;
   $('preview').replaceChildren(c.path ? image(c) : '이전 보유 기록');
   $('info').textContent=[c.number,c.rarity,c.qty+'장'].join(' · ');
+  $('more').onclick=()=>{
+    if(save(owned.map(item=>item===c ? {...c,qty:c.qty+1} : item))) {
+      detail.close();
+      render();
+      notice('한 장을 추가했어요.');
+    }
+  };
   $('remove').onclick=()=>{
     if (!confirm(c.name+' 한 장을 삭제할까요?')) return;
-    const next=owned.flatMap(item => item!==c ? [item] : c.qty>1 ? [{...c,qty:c.qty-1}] : []);
+    const next=owned.map(item => item!==c ? item : c.qty>1 ? {...c,qty:c.qty-1} : null);
     if(save(next)) {
       detail.close();
       render();
@@ -107,7 +120,15 @@ function showCard(c) {
   };
   detail.showModal();
 }
-function openPicker() {
+function openPicker(index) {
+  const position=$('position');
+  position.replaceChildren();
+  owned.forEach((card,i)=>{
+    if (!card) position.add(new Option((Math.floor(i/size)+1)+'페이지 · '+(i%size+1)+'번 칸',i));
+  });
+  position.add(new Option('새 페이지 · 1번 칸',owned.length));
+  position.value = index;
+
   $('name').value='';
   search(true);
   picker.showModal();
@@ -143,19 +164,43 @@ function search(update) {
 }
 $('add').onclick=()=>{
   if(!selected)return;
-  const current=owned.find(c=>c.path===selected.path);
-  if(save([{...selected,qty:(current?.qty || 0)+1},...owned.filter(c=>c!==current)])) {
+  const index=Number($('position').value);
+  const next=owned.slice();
+  if(index===next.length) next.push(...Array(size).fill(null));
+  next[index]={...selected,qty:1};
+  if(save(next)) {
     picker.close();
-    reset();
+    $('filter').value='';
+    page=Math.floor(index/size);
+    render();
     notice(selected.name+' 한 장을 추가했어요.');
   }
 };
-$('open').onclick=openPicker;
+$('open').onclick=()=>{
+  const start=page*size;
+  const first=owned.indexOf(null,start);
+  openPicker(first<0 ? owned.length : first);
+};
+$('plus').onclick=()=>{
+  if(save(owned.concat(Array(size).fill(null)))) {
+    page=owned.length/size-1;
+    render();
+    notice((page+1)+'페이지를 추가했어요.');
+  }
+};
+$('minus').onclick=()=>{
+  const next=owned.slice();
+  if(next.length<=size || next.splice(page*size,size).some(Boolean)) return;
+  if(save(next)) {
+    render();
+    notice('빈 페이지를 삭제했어요.');
+  }
+};
 $('name').oninput=()=>search(true);
 $('rarity').onchange=()=>search(false);
 $('prev').onclick=()=>{page--;render()};
 $('next').onclick=()=>{page++;render()};
 $('filter').oninput=()=>{page=0;render()};
-mobile.onchange=()=>{page=0;render()};
+
 document.querySelectorAll('.close').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
 render();

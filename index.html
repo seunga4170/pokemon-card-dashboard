@@ -8,13 +8,12 @@
 <main class="wrap">
 <section><h1>내 바인더 <small id="count"></small></h1>
 <input id="filter" type="search" aria-label="바인더 검색" placeholder="보유 카드 검색"></section>
-<div class="cover"><div class="sheet"><div id="slots"></div>
-<nav><button id="prev" aria-label="이전 페이지">‹</button><b id="page"></b><button id="next" aria-label="다음 페이지">›</button></nav></div></div>
+<div class="cover"><div class="sheet"><nav aria-label="페이지 관리"><button id="minus" title="현재 빈 페이지 삭제" aria-label="현재 빈 페이지 삭제">−</button><button id="prev" aria-label="이전 페이지">‹</button><b id="page"></b><button id="next" aria-label="다음 페이지">›</button><button id="plus" title="페이지 추가" aria-label="페이지 추가">＋</button></nav><div id="slots"></div></div></div>
 <footer>이 브라우저에 저장돼요 · <a href="https://pokemoncard.co.kr/cards" target="_blank" rel="noopener">공식 카드 검색 ↗</a></footer>
 </main>
 <dialog id="picker" aria-labelledby="title">
 <section><h2 id="title">카드 등록</h2><button aria-label="닫기" class="close">×</button></section>
-<div class="fields"><label>포켓몬 이름<input id="name" type="search" list="names" placeholder="예) 피카츄" autofocus autocomplete="off"></label>
+<label class="position">등록 위치<select id="position"></select></label><div class="fields"><label>포켓몬 이름<input id="name" type="search" list="names" placeholder="예) 피카츄" autofocus autocomplete="off"></label>
 <datalist id="names"></datalist>
 <label>레어도<select id="rarity"></select></label></div>
 <p id="status" role="status"></p>
@@ -23,7 +22,7 @@
 <button class="yellow" id="add" disabled>바인더에 추가</button>
 </dialog>
 <dialog id="detail"><section><h2 id="heading"></h2><button aria-label="닫기" class="close">×</button></section>
-<div id="preview"></div><p id="info"></p><button id="remove">한 장 삭제</button></dialog>
+<div id="preview"></div><p id="info"></p><button id="more">한 장 추가</button> <button id="remove">한 장 삭제</button></dialog>
 <div id="notice" role="status"></div>
 <script src="cards.js"></script>
 <script src="app.js"></script>
