@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>포켓몬 카드 · 내 바인더</title>
-<link rel="stylesheet" href="style.css?v=scan1">
+<link rel="stylesheet" href="style.css?v=scan2">
 <header><div class="wrap"><a class="brand" href="#library" aria-label="포켓몬 카드 바인더 목록"><strong><i class="ball" aria-hidden="true"></i>포켓몬 카드</strong></a><input id="findCard" type="search" aria-label="모든 바인더에서 보유 카드 검색" placeholder="보유 카드 검색" autocomplete="off"><button class="yellow" id="create">＋ 바인더 추가</button><button hidden class="yellow" id="open">＋ 카드 등록</button></div></header>
 <main id="library" class="wrap">
 <div id="locations" hidden>
@@ -49,7 +49,7 @@
 </dialog>
 <dialog id="picker" aria-labelledby="title">
 <section><h2 id="title">카드 등록</h2><button aria-label="닫기" class="close">×</button></section>
-<button id="scan">AI 카드 인식 <small>체험판</small></button>
+<button id="scan">AI 카드 인식</button>
 <label class="position">등록 위치<select id="position"></select></label><div class="fields"><label>포켓몬 이름<input id="name" type="search" list="names" placeholder="예) 피카츄" autofocus autocomplete="off"></label>
 <datalist id="names"></datalist>
 <label>레어도<select id="rarity"></select></label></div>
@@ -61,13 +61,12 @@
 </dialog>
 <dialog id="scanner" aria-labelledby="scanHeading">
 <section><h2 id="scanHeading">AI 카드 인식</h2><button class="close" aria-label="닫기">×</button></section>
-<p>피카츄 · 이브이 · 리자몽 · 뮤 · 잠만보</p>
 <div id="frame"><video id="camera" muted playsinline autoplay hidden></video><canvas id="photo" width="224" height="224" hidden></canvas><span id="hint">카드 앞면 한 장을 세로로<br>화면에 꽉 맞춰 주세요.</span></div>
 <p id="prediction" role="status">사진은 이 기기에서만 분석해요.</p>
 <div class="scanActions"><button id="shoot" class="yellow">카메라 켜기</button><button id="upload">사진 선택</button></div>
 <input type="file" id="file" accept="image/*" hidden>
 <div id="suggestions"></div>
-<footer>공식 이미지로 학습한 5종 체험판이에요. 점수는 모델의 예측값이며 다른 포켓몬도 잘못 분류할 수 있어요.</footer>
+<footer>현재 5종을 인식할 수 있어요. 예측 결과가 실제 카드와 다를 수 있어요.</footer>
 </dialog>
 <dialog id="detail"><section><h2 id="heading"></h2><button aria-label="닫기" class="close">×</button></section>
 <div id="preview"></div><p id="info"></p><button id="move">이동 · 위치 교환</button><button id="more">한 장 추가</button> <button id="remove">한 장 삭제</button></dialog>

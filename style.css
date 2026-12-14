@@ -191,7 +191,7 @@ footer,p{line-height:1.6}
   #wishList{margin:6px 0 0}
 }
 #scan{margin-top:12px;width:100%;background:#eaf3ff;color:#174f98;border-color:#bdd8fa}
-#scan small{font-size:12px;padding:3px 8px}
+#scanner section{margin-bottom:18px}
 #scanner{width:min(440px,96%);text-align:center}
 #frame{margin:auto;width:min(66%,28dvh);aspect-ratio:5/7;display:grid;place-items:center;border-radius:14px;overflow:hidden;background:#f1f5f9;outline:3px dashed #9fb4ce}
 #frame>*{grid-area:1/1}
