@@ -164,6 +164,13 @@ function openPicker(index) {
   search(true);
   picker.showModal();
 }
+function updateChoice(card) {
+  selected=card;
+  const duplicate=wishing && card && wishes.some(item=>item.path===card.path);
+  $('duplicate').textContent=duplicate?'이미 위시리스트에 있는 카드예요.':'';
+  $('add').disabled=!card || !!duplicate;
+  if(duplicate) $('duplicate').scrollIntoView({block:'nearest'});
+}
 function search(update) {
   const q=normalize($('name').value);
   const matches=q ? db.filter(c=>normalize(c.name).includes(q)) : [];
@@ -172,8 +179,7 @@ function search(update) {
     $('names').replaceChildren(...names.slice(0,30).map(n=>new Option(n,n)));
     $('rarity').replaceChildren(new Option('전체',''),...[...new Set(matches.map(c=>c.rarity))].sort().map(r=>new Option(r,r)));
   }
-  selected=null;
-  $('add').disabled=true;
+  updateChoice(null);
   const found=matches.filter(c=>!$('rarity').value || c.rarity===$('rarity').value);
   $('status').textContent=!db.length ? '카드 목록을 불러오지 못했어요.' : !q ? '포켓몬 이름을 입력해 주세요.' : found.length ? found.length+'종 중 추가할 카드를 선택하세요.' : '일치하는 카드가 없어요. 기본 이름으로 찾아보세요.';
   const results=$('results');
@@ -187,8 +193,7 @@ function search(update) {
     btn.onclick=()=>{
       results.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
       btn.setAttribute('aria-pressed','true');
-      selected=card;
-      $('add').disabled=false;
+      updateChoice(card);
     };
     results.append(btn);
   }
@@ -196,10 +201,7 @@ function search(update) {
 $('add').onclick=()=>{
   if(!selected)return;
   if(wishing) {
-    if(wishes.some(c=>c.path===selected.path)) {
-      $('status').textContent='이미 위시리스트에 있는 카드예요.';
-      return;
-    }
+    if($('add').disabled)return;
     if(writeWishes([...wishes,selected])) picker.close();
     return;
   }

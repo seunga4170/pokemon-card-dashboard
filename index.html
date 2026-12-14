@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>포켓몬 카드 · 내 바인더</title>
-<link rel="stylesheet" href="style.css?v=wish1">
+<link rel="stylesheet" href="style.css?v=wish2">
 <header><div class="wrap"><a class="brand" href="#library" aria-label="포켓몬 카드 바인더 목록"><strong><i class="ball" aria-hidden="true"></i>포켓몬 카드</strong></a><input id="findCard" type="search" aria-label="모든 바인더에서 보유 카드 검색" placeholder="보유 카드 검색" autocomplete="off"><button class="yellow" id="create">＋ 바인더 추가</button><button hidden class="yellow" id="open">＋ 카드 등록</button></div></header>
 <main id="library" class="wrap">
 <div id="locations" hidden>
@@ -55,11 +55,12 @@
 <p id="status" role="status"></p>
 <div id="results"></div>
 <footer>공식 이미지와 TCGdex의 세트·번호를 대조한 자료로, 일부 카드가 빠지거나 레어도가 다를 수 있어요.</footer>
+<div id="duplicate" role="alert"></div>
 <button class="yellow" id="add" disabled>바인더에 추가</button>
 </dialog>
 <dialog id="detail"><section><h2 id="heading"></h2><button aria-label="닫기" class="close">×</button></section>
 <div id="preview"></div><p id="info"></p><button id="move">이동 · 위치 교환</button><button id="more">한 장 추가</button> <button id="remove">한 장 삭제</button></dialog>
 <div id="notice" role="status"></div>
 <script src="cards.js"></script>
-<script src="app.js?v=wish1"></script>
+<script src="app.js?v=wish2"></script>
 </html>

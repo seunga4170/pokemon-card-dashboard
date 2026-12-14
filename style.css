@@ -181,3 +181,12 @@ footer,p{line-height:1.6}
 #wishList button{padding:7px 10px;font-size:13px;margin:3px 0}
 #wishList button:first-of-type{background:#ffde00;border-color:#ffde00}
 @media(max-width:420px){#wishes{font-size:13px;padding:8px}#destination .fields select{font-size:13px}}
+#wishDialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#wishDialog>section,#progress{flex:none}
+#wishList{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#duplicate:not(:empty){background:#fff0f0;color:#ab1726;border:2px solid #da343c;border-radius:14px;padding:12px;margin:0 0 12px;text-align:center;font-weight:700}
+@media(max-height:480px){
+  #wishDialog{max-height:96dvh;padding:10px 16px}
+  .wishBar{margin:6px 0}
+  #wishList{margin:6px 0 0}
+}
