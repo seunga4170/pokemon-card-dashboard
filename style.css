@@ -138,3 +138,4 @@ main section{margin:20px 0 14px}
 
 input,select,option{font-family:inherit}
 footer,p{line-height:1.6}
+.brand{color:inherit;text-decoration:none;border-radius:8px}
