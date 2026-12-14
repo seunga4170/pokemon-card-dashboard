@@ -147,8 +147,55 @@ function showCard(c) {
   detail.showModal();
 }
 let wishing=false;
+const queue=[];
+const choiceCards=new WeakMap();
+function planBatch() {
+  const next=owned.slice();
+  let cursor=Number($('position').value);
+  for(const card of queue) {
+    while(next[cursor]) cursor++;
+    if(cursor===next.length) next.push(...Array(size).fill(null));
+    next[cursor++]={...card,qty:1};
+  }
+  return {next,extra:(next.length-owned.length)/size};
+}
+function markChoice(btn) {
+  const index=queue.indexOf(choiceCards.get(btn));
+  btn.setAttribute('aria-pressed',String(index>=0));
+  if(index>=0) btn.dataset.order=index+1;
+  else delete btn.dataset.order;
+}
+function refreshBatch(scroll=false) {
+  if(wishing)return;
+  $('results').querySelectorAll('.choice').forEach(markChoice);
+  $('batch').hidden=!queue.length;
+  $('add').disabled=!queue.length;
+  $('add').textContent=queue.length?queue.length+'장 바인더에 추가':'바인더에 추가';
+  const list=$('chosen'), offset=list.scrollLeft;
+  list.replaceChildren();
+  queue.forEach((card,i)=>{
+    const chip=document.createElement('span');
+    const remove=document.createElement('button');
+    remove.textContent=(i+1)+'. '+card.name+' '+card.number+' ×';
+    remove.setAttribute('aria-label',remove.textContent+' 선택 해제');
+    remove.onclick=()=>{queue.splice(i,1);refreshBatch()};
+    const more=document.createElement('button');
+    more.textContent='＋';
+    more.setAttribute('aria-label',card.name+' '+card.number+' 한 장 더 선택');
+    more.onclick=()=>{queue.push(card);refreshBatch(true)};
+    chip.append(remove,more);
+    list.append(chip);
+  });
+  list.scrollLeft=scroll?list.scrollWidth:offset;
+  const {extra}=planBatch();
+  $('placement').textContent='빈칸에 순서대로 등록'+(extra?' · '+extra+'페이지 추가':'');
+}
+$('clearBatch').onclick=()=>{queue.length=0;refreshBatch()};
+$('position').onchange=()=>refreshBatch();
 function openPicker(index) {
   wishing=index===undefined;
+  queue.length=0;
+  $('batch').hidden=true;
   $('title').textContent=wishing?'위시리스트에 담기':'카드 등록';
   $('add').textContent=wishing?'위시리스트에 담기':'바인더에 추가';
   $('position').parentElement.hidden=wishing;
@@ -179,7 +226,11 @@ function search(update) {
     $('names').replaceChildren(...names.slice(0,30).map(n=>new Option(n,n)));
     $('rarity').replaceChildren(new Option('전체',''),...[...new Set(matches.map(c=>c.rarity))].sort().map(r=>new Option(r,r)));
   }
-  updateChoice(null);
+  if(wishing) updateChoice(null);
+  else {
+    $('duplicate').textContent='';
+    refreshBatch();
+  }
   const found=matches.filter(c=>!$('rarity').value || c.rarity===$('rarity').value);
   $('status').textContent=!db.length ? '카드 목록을 불러오지 못했어요.' : !q ? '포켓몬 이름을 입력해 주세요.' : found.length ? found.length+'종 중 추가할 카드를 선택하세요.' : '일치하는 카드가 없어요. 기본 이름으로 찾아보세요.';
   const results=$('results');
@@ -188,9 +239,17 @@ function search(update) {
   for(const card of found) {
     const btn=document.createElement('button');
     btn.className='choice';
-    btn.setAttribute('aria-pressed','false');
+    choiceCards.set(btn,card);
+    markChoice(btn);
     btn.append(image(card),card.name,card.number+' · '+card.rarity);
     btn.onclick=()=>{
+      if(!wishing) {
+        const index=queue.indexOf(card);
+        if(index<0) queue.push(card);
+        else queue.splice(index,1);
+        refreshBatch(index<0);
+        return;
+      }
       results.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
       btn.setAttribute('aria-pressed','true');
       updateChoice(card);
@@ -199,22 +258,20 @@ function search(update) {
   }
 }
 $('add').onclick=()=>{
-  if(!selected)return;
   if(wishing) {
-    if($('add').disabled)return;
+    if(!selected || $('add').disabled)return;
     if(writeWishes([...wishes,selected])) picker.close();
     return;
   }
   const index=Number($('position').value);
-  const next=owned.slice();
-  if(index===next.length) next.push(...Array(size).fill(null));
-  next[index]={...selected,qty:1};
+  if(!queue.length)return;
+  const {next}=planBatch();
   if(save(next)) {
     picker.close();
     $('filter').value='';
     page=Math.floor(index/size);
     render();
-    notice(selected.name+' 한 장을 추가했어요.');
+    notice(queue.length+'장을 추가했어요.');
   }
 };
 $('open').onclick=()=>{

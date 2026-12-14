@@ -203,3 +203,13 @@ footer,p{line-height:1.6}
 #scanner button:not(.close){padding:10px 14px;font-size:14px}
 #suggestions:not(:empty){margin-top:16px}
 #scanner footer{margin:14px 0 0;font-size:12px}
+#batchBar{position:sticky;bottom:-1px;background:white;padding:6px 0;z-index:1}
+#picker footer{margin:12px 0;font-size:12px}
+#chosen{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+#chosen span{display:flex;flex:none;background:#eaf3ff;border-radius:14px}
+#chosen button,#clearBatch{font-size:13px;padding:7px 9px;border:0;background:transparent;color:#1855a0;white-space:nowrap}
+#chosen button+button{border-left:1px solid #bad3f1;border-radius:0 14px 14px 0}
+.batchLine{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:4px}
+#clearBatch{color:#b12530}
+.choice[data-order]:after{content:attr(data-order);position:absolute;top:4px;left:4px;background:#ffde00;border:2px solid #222c3a;border-radius:20px;font-size:15px;font-weight:800;min-width:26px;line-height:26px}
+@media(max-height:800px){#picker .fields{margin-top:8px}#picker #status{margin:8px 0}#picker footer{margin:6px 0}}
