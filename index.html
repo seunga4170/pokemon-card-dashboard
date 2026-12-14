@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>포켓몬 카드 · 내 바인더</title>
-<link rel="stylesheet" href="style.css?v=library1">
+<link rel="stylesheet" href="style.css?v=library2">
 <header><div class="wrap"><strong><i class="ball"></i>포켓몬 카드</strong><button class="yellow" id="create">＋ 바인더 추가</button><button hidden class="yellow" id="open">＋ 카드 등록</button></div></header>
 <main id="library" class="wrap">
 <section><h1>내 바인더 <small id="total"></small></h1></section>
@@ -17,6 +17,11 @@
 <div class="cover"><div class="sheet"><nav aria-label="페이지 관리"><button id="minus" title="현재 빈 페이지 삭제" aria-label="현재 빈 페이지 삭제">−</button><button id="prev" aria-label="이전 페이지">‹</button><b id="page"></b><button id="next" aria-label="다음 페이지">›</button><button id="plus" title="페이지 추가" aria-label="페이지 추가">＋</button></nav><div id="slots"></div></div></div>
 <footer>이 브라우저에 저장돼요 · <a href="https://pokemoncard.co.kr/cards" target="_blank" rel="noopener">공식 카드 검색 ↗</a></footer>
 </main>
+<dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteInfo">
+<h2 id="deleteTitle">바인더 삭제</h2>
+<p id="deleteInfo"></p>
+<form method="dialog"><button autofocus>취소</button><button type="button" id="confirmDelete">바인더 삭제</button></form>
+</dialog>
 <dialog id="editor" aria-labelledby="editTitle">
 <section><h2 id="editTitle"></h2><button class="close" aria-label="닫기">×</button></section>
 <form id="bookForm">
@@ -40,5 +45,5 @@
 <div id="preview"></div><p id="info"></p><button id="more">한 장 추가</button> <button id="remove">한 장 삭제</button></dialog>
 <div id="notice" role="status"></div>
 <script src="cards.js"></script>
-<script src="app.js?v=library1"></script>
+<script src="app.js?v=library2"></script>
 </html>

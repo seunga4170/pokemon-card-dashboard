@@ -31,6 +31,8 @@ try {
   snapshot = localStorage.getItem(key);
   books = snapshot === null ? migrate() : JSON.parse(snapshot);
   if (!Array.isArray(books) || !books.every(b => typeof b.name==='string' && Array.isArray(b.slots) && b.slots.length && b.slots.length%size===0)) throw Error();
+  // Keep existing links stable when another binder is removed.
+  books.forEach((book,i)=>book.id ??= String(i+1));
 } catch {
   books = [];
   writable = false;
@@ -227,13 +229,30 @@ function showLibrary() {
   $('shelf').replaceChildren();
   books.forEach((book,i)=>{
     const link=document.createElement('a');
-    link.href='#binder-'+(i+1);
+    link.href='#binder-'+book.id;
     link.innerHTML='<div class="book"><i class="ball"></i></div><b></b><span></span>';
     link.style.setProperty('--color',book.color);
     link.querySelector('b').textContent=book.name;
     const count=book.slots.reduce((n,c)=>n+(c?.qty || 0),0);
     link.querySelector('span').textContent=count+'장 · '+book.slots.length/size+'페이지';
-    $('shelf').append(link);
+    const tile=document.createElement('article');
+    const remove=document.createElement('button');
+    remove.className='deleteBook';
+    remove.textContent='삭제';
+    remove.setAttribute('aria-label',book.name+' 바인더 삭제');
+    remove.onclick=()=>{
+      $('deleteInfo').textContent='「'+book.name+'」 바인더를 삭제할까요? '+book.slots.length/size+'페이지와 카드 '+count+'장이 함께 삭제돼요. 삭제 후에는 되돌릴 수 없어요.';
+      $('confirmDelete').onclick=()=>{
+        if(!storeBooks(books.filter(item=>item!==book))) return;
+        $('deleteDialog').close();
+        showLibrary();
+        $('shelf').children[i].querySelector('a')?.focus();
+        notice('바인더를 삭제했어요.');
+      };
+      $('deleteDialog').showModal();
+    };
+    tile.append(link,remove);
+    $('shelf').append(tile);
   });
   const add=document.createElement('button');
   add.innerHTML='<span>＋</span>바인더 추가';
@@ -242,8 +261,7 @@ function showLibrary() {
 }
 function navigate() {
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-  const index=Number(location.hash.match(/^#binder-(\d+)$/)?.[1])-1;
-  active=books[index] ? index : -1;
+  active=books.findIndex(book=>location.hash==='#binder-'+book.id);
   $('library').hidden=$('create').hidden=active>=0;
   $('inside').hidden=$('open').hidden=active<0;
   if(active<0) showLibrary();
@@ -289,7 +307,7 @@ $('bookForm').onsubmit=e=>{
   }
   const color=$('bookForm').elements.color.value;
   const next=books.slice();
-  if(active<0) next.push({name,color,slots:Array(size).fill(null)});
+  if(active<0) next.push({id:crypto.randomUUID(),name,color,slots:Array(size).fill(null)});
   else next[active]={...books[active],name,color};
   if(!storeBooks(next))return;
   $('editor').close();
