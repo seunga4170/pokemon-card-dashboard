@@ -1,0 +1,74 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f8;color:#222c3a;font:16px system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.04em}
+.wrap{width:min(1050px,92%);margin:auto}
+header{background:white;border-bottom:4px solid #da343c}
+header div,section,strong,nav,h1{display:flex;align-items:center;gap:12px}
+header div,section{justify-content:space-between}
+header div{height:82px}
+strong{font-size:23px;font-weight:1000}
+.ball{display:inline-grid;place-items:center;position:relative;width:42px;aspect-ratio:1;border:3px solid;border-radius:50%;background:white;overflow:hidden;transform:rotate(-22deg)}
+.ball:before,.ball:after{content:"";position:absolute}
+.ball:before{background:#da343c;inset:0 0 44%;border-bottom:4px solid}
+.ball:after{width:30%;aspect-ratio:1;border:3px solid;background:white;border-radius:50%}
+button,input,select{font:inherit;color:inherit;background:white;border:2px solid #d9e1ea;border-radius:16px;padding:11px 16px;min-width:0}
+button{cursor:pointer;font-weight:800;transition:transform .15s}
+button:hover:enabled{transform:translateY(-2px);border-color:#1855a0}
+button:disabled{opacity:.45;cursor:default}
+.yellow{background:#ffde00;border:2px solid #242c38;border-radius:30px;box-shadow:0 4px #242c38;padding:11px 23px}
+main section{margin:34px 0 20px}
+h1,h2{margin:0;font-weight:900}
+small{font-size:16px;background:#fff;color:#bf2832;padding:5px 13px;border-radius:20px}
+.cover{padding:14px 14px 14px 42px;background:#da343c;border:3px solid #982634;box-shadow:0 7px #982634;border-radius:32px}
+.sheet{background:white;border-radius:21px;padding:24px 26px 16px 36px;position:relative;box-shadow:0 4px #dadfe5}
+.sheet:before{content:"";position:absolute;left:-31px;top:15%;width:50px;height:13px;background:#dde5ed;border:2px solid #657389;border-radius:15px;box-shadow:0 3px #657389,0 135px #dde5ed,0 138px #657389,0 270px #dde5ed,0 273px #657389}
+#slots,#results{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.slot,.choice{padding:0;position:relative;overflow:hidden;border-radius:12px;display:grid;place-items:center}
+.slot{aspect-ratio:5/7;background:#f1f5f9;border:2px dashed #d3dee9}
+.slot .ball{opacity:.12;filter:grayscale(1);width:30%}
+.slot.first{background:#fff8dc;border-color:#e4bd28;color:#725210}
+.first b{display:block;font-size:32px}
+.slot.full{border:0}
+img{width:100%;display:block}
+.qty{position:absolute;right:5px;bottom:5px;background:#202c41;color:white;padding:4px 10px;border-radius:20px}
+nav{justify-content:center;margin-top:18px}
+nav button,.close{border-radius:50%;width:40px;height:40px;padding:0;font-size:24px;line-height:1}
+footer,p{font-size:14px;color:#59667a}
+footer{text-align:center;margin:24px 0}
+a{color:#1855a0}
+dialog{border:none;border-radius:26px;padding:24px;color:inherit;width:min(760px,95%);max-height:90dvh}
+dialog::backdrop{background:#172339a8}
+.fields{display:flex;gap:10px;margin-top:20px}
+label{font-weight:bold;font-size:14px;min-width:0}
+label:first-child{flex:1}
+label input,select{display:block;width:100%;margin-top:6px;height:48px}
+#results{grid-template-columns:repeat(4,1fr);overflow:auto;max-height:42dvh;padding:3px}
+.choice{border:3px solid transparent;padding:3px;font-size:13px;gap:5px}
+.choice[aria-pressed=true]{background:#ffde00;border-color:#242c38}
+#add,#remove{width:100%}
+#detail{width:min(390px,94%);text-align:center}
+#preview{margin:16px auto 0;max-width: min(300px,36vh)}
+#remove{color:#bc2833}
+#notice:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#222c3a;color:white;padding:12px 20px;border-radius:30px;width:max-content;max-width:94%;z-index:5}
+@media(max-width:800px){
+#slots,#results{grid-template-columns:repeat(3,1fr);gap:7px}
+.sheet:before{display:none}
+.cover{padding:8px;border-radius:22px}
+.sheet{padding:12px;border-radius:14px}
+}
+@media(max-width:560px){
+header div{height:68px}strong{font-size:17px;gap:6px}.ball{width:34px}
+.yellow{padding:9px 14px;font-size:14px}
+h1{font-size:22px;gap:6px}small{padding:4px 8px;font-size:13px}
+main section{margin:20px 0 14px}#filter{width:42%;padding:10px;font-size:14px}
+.slot,.choice{font-size:12px;border-radius:8px}
+dialog{padding:16px}#results{grid-template-columns:repeat(2,1fr);max-height:38dvh}
+dialog footer{font-size:12px;margin:12px 0}
+}
+
+@media(max-width:380px){
+  .wrap{width:95%}
+  strong{font-size:15px}
+  h1{font-size:19px}
+  .yellow{padding:9px 12px}
+  .fields input,select{padding:8px}
+}
