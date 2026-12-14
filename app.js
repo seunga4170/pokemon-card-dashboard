@@ -114,6 +114,7 @@ function render() {
     } else {
       slot.innerHTML='<i class="ball"></i><span>＋</span>';
     }
+    if (!q) allowDrag(slot,page*size+i,c);
     $('slots').append(slot);
   }
 }
@@ -142,9 +143,15 @@ function showCard(c) {
       notice('한 장을 삭제했어요.');
     }
   };
+  $('move').onclick=()=>chooseDestination(c,owned.indexOf(c));
   detail.showModal();
 }
+let wishing=false;
 function openPicker(index) {
+  wishing=index===undefined;
+  $('title').textContent=wishing?'위시리스트에 담기':'카드 등록';
+  $('add').textContent=wishing?'위시리스트에 담기':'바인더에 추가';
+  $('position').parentElement.hidden=wishing;
   const position=$('position');
   position.replaceChildren();
   owned.forEach((card,i)=>{
@@ -188,6 +195,14 @@ function search(update) {
 }
 $('add').onclick=()=>{
   if(!selected)return;
+  if(wishing) {
+    if(wishes.some(c=>c.path===selected.path)) {
+      $('status').textContent='이미 위시리스트에 있는 카드예요.';
+      return;
+    }
+    if(writeWishes([...wishes,selected])) picker.close();
+    return;
+  }
   const index=Number($('position').value);
   const next=owned.slice();
   if(index===next.length) next.push(...Array(size).fill(null));
@@ -368,3 +383,145 @@ $('create').onclick=()=>editBook(false);
 $('edit').onclick=()=>editBook(true);
 window.addEventListener('hashchange',navigate);
 navigate();
+
+// Both drag and the destination dialog commit a single complete library update.
+function transfer(card,from,to,index) {
+  const next=books.map(book=>({...book,slots:book.slots.slice()}));
+  const target=next[to].slots;
+  if(index>=target.length) target.push(...Array(size).fill(null));
+  const other=target[index];
+  if(from===null && other) return;
+  if(from!==null) next[active].slots[from]=other;
+  target[index]=from===null ? {...card,qty:1} : card;
+  if(!storeBooks(next)) return;
+  const hash='#binder-'+next[to].id+'/slot/'+(index+1);
+  if(location.hash===hash) navigate();
+  else location.hash=hash;
+  notice(from===null?'획득한 카드를 등록했어요.':other?'카드 위치를 교환했어요.':'카드를 이동했어요.');
+}
+let dragged=null;
+function allowDrag(slot,index,card) {
+  if(card) {
+    slot.draggable=true;
+    const img=slot.querySelector('img');
+    if(img)img.draggable=false;
+    slot.ondragstart=e=>{
+      dragged=index;
+      e.dataTransfer.effectAllowed='move';
+      e.dataTransfer.setData('text/plain',card.name);
+    };
+    slot.ondragend=()=>{dragged=null;slot.classList.remove('over')};
+  }
+  slot.ondragover=e=>{
+    if(dragged===null || dragged===index)return;
+    e.preventDefault();
+    slot.classList.add('over');
+  };
+  slot.ondragleave=()=>slot.classList.remove('over');
+  slot.ondrop=e=>{
+    e.preventDefault();
+    slot.classList.remove('over');
+    const from=dragged;
+    dragged=null;
+    if(from!==null && from!==index) transfer(owned[from],from,active,index);
+  };
+}
+
+function chooseDestination(card,from) {
+  const acquire=from===null;
+  const book=$('destBook'), pages=$('destPage'), grid=$('destGrid'), action=$('place');
+  $('destHeading').textContent=acquire?'획득 카드 등록':'이동 · 위치 교환';
+  $('sourceInfo').textContent=card.name+' · '+card.number+' · '+(acquire?'빈칸을 선택하세요.':card.qty+'장 모두 이동해요. 카드가 있는 칸을 고르면 서로 교환해요.');
+  book.replaceChildren(...books.map((b,i)=>new Option(b.name,i)));
+  book.value=acquire?0:active;
+  function draw() {
+    action.disabled=true;
+    action.textContent=acquire?'바인더에 추가':'이동';
+    grid.replaceChildren();
+    const to=Number(book.value), slots=books[to].slots;
+    for(let i=0;i<size;i++) {
+      const index=Number(pages.value)*size+i, other=slots[index];
+      const btn=document.createElement('button');
+      btn.setAttribute('aria-pressed','false');
+      btn.disabled=acquire?!!other:to===active && index===from;
+      btn.setAttribute('aria-label',(i+1)+'번 칸 '+(other?other.name+' '+other.number:'빈칸'));
+      btn.append(other?.path?image(other):other?.name || String(i+1));
+      btn.onclick=()=>{
+        grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+        btn.setAttribute('aria-pressed','true');
+        action.disabled=false;
+        action.textContent=other?other.name+'와 위치 교환':(i+1)+'번 칸에 '+(acquire?'등록':'이동');
+        action.onclick=()=>transfer(card,from,to,index);
+      };
+      grid.append(btn);
+    }
+  }
+  function listPages() {
+    const count=books[book.value].slots.length/size;
+    pages.replaceChildren(...Array.from({length:count},(_,i)=>new Option((i+1)+'페이지',i)),new Option('＋ 새 페이지',count));
+    if(!acquire && Number(book.value)===active) pages.value=Math.floor(from/size);
+    draw();
+  }
+  book.onchange=listPages;
+  pages.onchange=draw;
+  listPages();
+  $('destination').showModal();
+}
+
+const wishKey='pokemon-wishes-v1';
+let wishes=[],wishSnapshot;
+function writeWishes(next) {
+  try {
+    if(localStorage.getItem(wishKey)!==wishSnapshot) throw Error();
+    const data=JSON.stringify(next);
+    localStorage.setItem(wishKey,data);
+    wishSnapshot=data;
+    wishes=next;
+    displayWishes();
+    return true;
+  } catch {
+    alert('위시리스트를 저장하지 못했어요. 새로고침 후 다시 시도해 주세요.');
+    return false;
+  }
+}
+function displayWishes() {
+  const locations=new Map();
+  for(const b of books) b.slots.forEach((card,i)=>{
+    if(card?.path) locations.set(card.path,'#binder-'+b.id+'/slot/'+(i+1));
+  });
+  const done=wishes.filter(c=>locations.has(c.path)).length;
+  const percent=wishes.length?Math.round(100*done/wishes.length):0;
+  $('progressText').textContent='획득 '+done+' / '+wishes.length+'종 · '+percent+'%';
+  $('progress').value=percent;
+  const list=$('wishList');
+  list.replaceChildren();
+  if(!wishes.length) list.textContent='수집하고 싶은 카드를 담아보세요.';
+  for(const card of wishes) {
+    const row=document.createElement('article');
+    row.innerHTML='<div><b></b><p></p><button></button> <button>목록에서 빼기</button></div>';
+    row.prepend(image(card));
+    row.querySelector('b').textContent=card.name;
+    row.querySelector('p').textContent=card.number+' · '+card.rarity;
+    const [get,remove]=row.querySelectorAll('button');
+    const hash=locations.get(card.path);
+    get.textContent=hash?'✓ 획득 완료 · 위치 보기':'획득 등록';
+    get.onclick=()=>{
+      if(hash) location.hash=hash;
+      else if(!books.length) alert('먼저 바인더를 추가해 주세요.');
+      else chooseDestination(card,null);
+    };
+    remove.onclick=()=>writeWishes(wishes.filter(item=>item!==card));
+    list.append(row);
+  }
+}
+$('want').onclick=()=>openPicker();
+$('wishes').onclick=()=>{
+  try {
+    wishSnapshot=localStorage.getItem(wishKey);
+    wishes=JSON.parse(wishSnapshot??'[]');
+    displayWishes();
+    $('wishDialog').showModal();
+  } catch {
+    alert('위시리스트를 읽을 수 없어요.');
+  }
+};

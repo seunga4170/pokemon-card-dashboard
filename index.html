@@ -3,14 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>포켓몬 카드 · 내 바인더</title>
-<link rel="stylesheet" href="style.css?v=find1">
+<link rel="stylesheet" href="style.css?v=wish1">
 <header><div class="wrap"><a class="brand" href="#library" aria-label="포켓몬 카드 바인더 목록"><strong><i class="ball" aria-hidden="true"></i>포켓몬 카드</strong></a><input id="findCard" type="search" aria-label="모든 바인더에서 보유 카드 검색" placeholder="보유 카드 검색" autocomplete="off"><button class="yellow" id="create">＋ 바인더 추가</button><button hidden class="yellow" id="open">＋ 카드 등록</button></div></header>
 <main id="library" class="wrap">
 <div id="locations" hidden>
 <section><h2 id="matchCount" role="status"></h2><button id="clearFind">검색 지우기</button></section>
 <div id="matches"></div>
 </div>
-<section><h1>내 바인더 <small id="total"></small></h1></section>
+<section><h1>내 바인더 <small id="total"></small></h1><button id="wishes">♡ 위시리스트</button></section>
 <div id="shelf"></div>
 </main>
 <main id="inside" hidden class="wrap">
@@ -20,6 +20,19 @@
 <div class="cover"><div class="sheet"><nav aria-label="페이지 관리"><button id="minus" title="현재 빈 페이지 삭제" aria-label="현재 빈 페이지 삭제">−</button><button id="prev" aria-label="이전 페이지">‹</button><b id="page"></b><button id="next" aria-label="다음 페이지">›</button><button id="plus" title="페이지 추가" aria-label="페이지 추가">＋</button></nav><div id="slots"></div></div></div>
 <footer><a href="https://pokemoncard.co.kr/cards" target="_blank" rel="noopener">공식 카드 검색 ↗</a></footer>
 </main>
+<dialog id="wishDialog" aria-labelledby="wishHeading">
+<section><h2 id="wishHeading">위시리스트</h2><button class="close" aria-label="닫기">×</button></section>
+<section class="wishBar"><b id="progressText"></b><button id="want" class="yellow">＋ 카드 담기</button></section>
+<progress id="progress" aria-label="수집 달성률" max="100" value="0"></progress>
+<div id="wishList"></div>
+</dialog>
+<dialog id="destination" aria-labelledby="destHeading">
+<section><h2 id="destHeading">카드 이동</h2><button class="close" aria-label="닫기">×</button></section>
+<p id="sourceInfo"></p>
+<div class="fields"><label>바인더<select id="destBook"></select></label><label>페이지<select id="destPage"></select></label></div>
+<div id="destGrid"></div>
+<button id="place" class="yellow" disabled>이동</button>
+</dialog>
 <dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteInfo">
 <h2 id="deleteTitle">바인더 삭제</h2>
 <p id="deleteInfo"></p>
@@ -45,8 +58,8 @@
 <button class="yellow" id="add" disabled>바인더에 추가</button>
 </dialog>
 <dialog id="detail"><section><h2 id="heading"></h2><button aria-label="닫기" class="close">×</button></section>
-<div id="preview"></div><p id="info"></p><button id="more">한 장 추가</button> <button id="remove">한 장 삭제</button></dialog>
+<div id="preview"></div><p id="info"></p><button id="move">이동 · 위치 교환</button><button id="more">한 장 추가</button> <button id="remove">한 장 삭제</button></dialog>
 <div id="notice" role="status"></div>
 <script src="cards.js"></script>
-<script src="app.js?v=find1"></script>
+<script src="app.js?v=wish1"></script>
 </html>

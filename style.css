@@ -158,3 +158,26 @@ footer,p{line-height:1.6}
   #matchCount{font-size:16px}
   #library #locations section{margin:18px 0 12px}
 }
+.slot[draggable=true]{cursor:grab}
+.slot.over,#destGrid button[aria-pressed=true]{outline:4px solid #1855a0;background:#ffde00}
+#move,#place{width:100%;margin-bottom:10px}
+#move,#wishes{background:#fff3f4;color:#b12530;border-color:#fac6cb}
+#destination{width:min(420px,94%)}
+#destGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:min(100%,32dvh);margin:18px auto}
+#destGrid button{border-radius:9px;aspect-ratio:5/7;padding:0;background:#f1f5f9;overflow:hidden;display:grid;place-items:center;font-size:14px}
+#destGrid img{max-height:100%;object-fit:contain}
+#destination .fields{margin-top:8px}
+#destPage{padding-inline:7px}
+#destination p{margin:10px 0}
+#destination h2,#wishHeading{font-size:21px}
+#wishDialog{width:min(560px,94%)}
+.wishBar{margin:22px 0 12px;flex-wrap:wrap;font-size:14px}
+.wishBar button,#wishes{padding:9px 14px}
+#progress{width:100%;accent-color:#da343c}
+#wishList{margin:20px 0 8px;text-align:center}
+#wishList article{display:flex;align-items:center;gap:16px;text-align:left;border-top:1px solid #d9e1ea;padding:14px 0}
+#wishList img{width:22%;border-radius:6px}
+#wishList p{margin:4px 0 8px}
+#wishList button{padding:7px 10px;font-size:13px;margin:3px 0}
+#wishList button:first-of-type{background:#ffde00;border-color:#ffde00}
+@media(max-width:420px){#wishes{font-size:13px;padding:8px}#destination .fields select{font-size:13px}}
