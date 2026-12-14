@@ -1,22 +1,26 @@
+@font-face{font-family:Paperlogy;src:url("./fonts/Paperlogy-4Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Paperlogy;src:url("./fonts/Paperlogy-7Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:Paperlogy;src:url("./fonts/Paperlogy-8ExtraBold.ttf") format("truetype");font-weight:800;font-style:normal;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:#f2f5f8;color:#222c3a;font:16px system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.04em}
+body{margin:0;background:#f2f5f8;color:#222c3a;font:400 16px/1.45 Paperlogy,system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.015em}
 .wrap{width:min(1050px,92%);margin:auto}
 header{background:white;border-bottom:4px solid #da343c}
 header div,section,strong,nav,h1{display:flex;align-items:center;gap:12px}
 header div,section{justify-content:space-between}
 header div{height:82px}
-strong{font-size:23px;font-weight:1000}
+strong{font-size:23px;font-weight:800}
 .ball{display:inline-grid;place-items:center;position:relative;width:42px;aspect-ratio:1;border:3px solid;border-radius:50%;background:white;overflow:hidden;transform:rotate(-22deg)}
 .ball:before,.ball:after{content:"";position:absolute}
 .ball:before{background:#da343c;inset:0 0 44%;border-bottom:4px solid}
 .ball:after{width:30%;aspect-ratio:1;border:3px solid;background:white;border-radius:50%}
-button,input,select{font:inherit;color:inherit;background:white;border:2px solid #d9e1ea;border-radius:16px;padding:11px 16px;min-width:0}
-button{cursor:pointer;font-weight:800;transition:transform .15s}
+input,select,option{font-weight:400}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit;background:white;border:2px solid #d9e1ea;border-radius:16px;padding:11px 16px;min-width:0}
+button{cursor:pointer;font-weight:700;transition:transform .15s}
 button:hover:enabled{transform:translateY(-2px);border-color:#1855a0}
 button:disabled{opacity:.45;cursor:default}
 .yellow{background:#ffde00;border:2px solid #242c38;border-radius:30px;box-shadow:0 4px #242c38;padding:11px 23px}
 main section{margin:34px 0 20px}
-h1,h2{margin:0;font-weight:900}
+h1,h2{margin:0;font-weight:800}
 small{font-size:16px;background:#fff;color:#bf2832;padding:5px 13px;border-radius:20px}
 .cover{padding:14px 14px 14px 42px;background:#da343c;border:3px solid #982634;box-shadow:0 7px #982634;border-radius:32px}
 .sheet{background:white;border-radius:21px;padding:24px 26px 16px 36px;position:relative;box-shadow:0 4px #dadfe5}
@@ -72,7 +76,7 @@ dialog footer{font-size:12px;margin:12px 0}
 }
 main.wrap{max-width:600px}
 main section{margin:20px 0 14px}
-.slot:not(.full) span{position:absolute;bottom:9%;font-size:20px;font-weight:900;color:#728199}
+.slot:not(.full) span{position:absolute;bottom:9%;font-size:20px;font-weight:800;color:#728199}
 .slot:not(.full):hover:enabled{background:#fff8dc;border-color:#e4bd28}
 #plus{background:#ffde00;border-color:#242c38}
 #minus:enabled{color:#bf2832;border-color:#da343c}
@@ -104,7 +108,7 @@ main section{margin:20px 0 14px}
 #shelf a span{font-size:14px;color:#59667a}
 #shelf > button{background:#fff9;border:3px dashed #b0bece;color:#4a5c74;align-self:start;align-content:center;gap:10px}
 #shelf > button span{font-size:32px}
-.toolbar a{text-decoration:none;font-weight:800}
+.toolbar a{text-decoration:none;font-weight:700}
 .toolbar button{padding:7px 14px;font-size:14px}
 #bookTitle{overflow-wrap:anywhere}
 #inside h1{min-width:0}
@@ -131,3 +135,6 @@ main section{margin:20px 0 14px}
 #deleteInfo{overflow-wrap:anywhere;line-height:1.7;font-size:16px}
 #deleteDialog form{display:flex;justify-content:flex-end;gap:10px}
 #confirmDelete{background:#be2530;border-color:#be2530;color:white}
+
+input,select,option{font-family:inherit}
+footer,p{line-height:1.6}
