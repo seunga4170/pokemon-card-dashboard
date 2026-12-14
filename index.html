@@ -8,71 +8,77 @@
     :root {
       color-scheme: light;
       font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
-      --navy: #142943;
-      --muted: #51647b;
-      --line: #dbe5ef;
-      --blue: #2358cb;
-      --background: #edf3fa;
+      --text: #382609;
+      --muted: #715522;
+      --line: #efdc9b;
+      --accent: #a76200;
+      --background: #fff8dd;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--background); color: var(--navy); }
+    body { margin: 0; background: var(--background); color: var(--text); }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
-    :focus-visible { outline: 3px solid #426bf0; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     [hidden] { display: none !important; }
     .wrap { width: min(1100px, calc(100% - 40px)); margin-inline: auto; }
-    header { color: #fff; background: #142943; padding: 42px 0 64px; }
+    header {
+      background: radial-gradient(circle at 88% 18%, #fff8aa 0, transparent 29%),
+        linear-gradient(112deg, #ffd34d, #ffe879);
+      padding: 42px 0 64px;
+    }
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: clamp(28px, 5vw, 46px); letter-spacing: -.055em; }
-    header p { margin-top: 12px; color: #d3dff1; font-size: 14px; line-height: 1.6; }
+    header p { margin-top: 12px; color: #634309; font-size: 14px; line-height: 1.6; }
     main { padding-bottom: 48px; }
     .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: -30px; }
-    .stat, .family { border: 1px solid var(--line); background: #fff; border-radius: 16px; }
+    .stat, .family { border: 1px solid var(--line); background: #fffdf5; border-radius: 16px; }
     .stat { padding: 18px; min-width: 0; }
     .stat p { color: var(--muted); font-size: 13px; }
     .stat strong { display: block; margin-top: 6px; font-size: clamp(20px, 3.6vw, 30px); letter-spacing: -.04em; }
-    progress { display: block; width: 100%; height: 6px; margin-top: 11px; border: 0; border-radius: 8px; background: #e7eef7; accent-color: var(--blue); }
-    progress::-webkit-progress-bar { background: #e7eef7; border-radius: 8px; }
-    progress::-webkit-progress-value { background: var(--blue); border-radius: 8px; }
-    progress::-moz-progress-bar { background: var(--blue); border-radius: 8px; }
+    progress { display: block; width: 100%; height: 6px; margin-top: 11px; border: 0; border-radius: 8px; background: #faecc0; accent-color: var(--accent); }
+    progress::-webkit-progress-bar { background: #faecc0; border-radius: 8px; }
+    progress::-webkit-progress-value { background: #e9a511; border-radius: 8px; }
+    progress::-moz-progress-bar { background: #e9a511; border-radius: 8px; }
     .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 28px 0 14px; }
     h2 { font-size: 24px; letter-spacing: -.04em; }
     .filters, .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .filters label { display: flex; align-items: center; gap: 6px; color: var(--navy); font-size: 13px; cursor: pointer; }
-    input[type=checkbox] { accent-color: var(--blue); cursor: pointer; width: 17px; height: 17px; margin: 0; }
+    .filters label { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 13px; cursor: pointer; }
+    input[type=checkbox] { accent-color: var(--accent); cursor: pointer; width: 17px; height: 17px; margin: 0; }
     label, .field { min-width: 0; }
-    select, input[type=text], input[type=search] { min-height: 40px; width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--navy); }
+    select, input[type=text], input[type=search] { min-height: 40px; width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fffef8; color: var(--text); }
     .filters input[type=search] { width: min(200px, 100%); }
-    .button { min-height: 40px; padding: 8px 13px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--navy); font-weight: 700; font-size: 13px; }
-    .primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .button { min-height: 40px; padding: 8px 13px; border-radius: 8px; border: 1px solid var(--line); background: #fffef8; color: var(--text); font-weight: 700; font-size: 13px; }
+    .primary { background: #ffcf43; border-color: #edb72a; }
+    .primary:hover { background: #ffdb64; }
     .family { overflow: hidden; margin-bottom: 16px; }
-    .family-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; flex-wrap: wrap; border-bottom: 1px solid var(--line); background: var(--tint); }
+    .family-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; flex-wrap: wrap; border-bottom: 1px solid var(--line); background: #ffeaa1; }
     .family h3 { font-size: 18px; letter-spacing: -.04em; }
     .family-progress { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill { white-space: nowrap; border-radius: 20px; padding: 4px 9px; background: #fff; color: var(--navy); font-size: 11px; font-weight: 700; }
-    .pill.complete { color: #125b41; background: #dcf5e9; }
+    .pill { white-space: nowrap; border-radius: 20px; padding: 4px 9px; background: #fffdf2; color: var(--text); font-size: 11px; font-weight: 700; }
+    .pill.complete { color: #543500; background: #ffd14d; }
     .matrix { display: grid; grid-template-columns: 98px repeat(3, minmax(0, 1fr)); }
     .stage, .row-label, .cell { border-bottom: 1px solid var(--line); padding: 12px 10px; }
     .stage, .cell { border-left: 1px solid var(--line); }
-    .stage { background: #f8fafd; }
+    .stage { background: #fff8dc; }
     .stage-name { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
     .stage strong { font-size: 14px; overflow-wrap: anywhere; }
     .row-label { align-content: center; font-size: 12px; font-weight: 700; color: var(--muted); }
     .cell { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
     .matrix > :nth-last-child(-n+4) { border-bottom: 0; }
-    .card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 8px; min-height: 52px; background: #f8fafc; border: 1px dashed #aebed0; border-radius: 9px; cursor: pointer; }
-    .card:has(input:checked) { background: #edf7ff; border: 1px solid #b9d5f3; }
-    .card:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 8px; min-height: 52px; background: #fffbef; border: 1px dashed #c6a356; border-radius: 9px; cursor: pointer; }
+    .card:has(input:checked) { background: #fff0b6; border: 1px solid #e6ba4a; }
+    .card:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
     .rarity { display: block; font-size: 13px; font-weight: 750; }
     .number { display: block; overflow-wrap: anywhere; margin-top: 2px; color: var(--muted); font-size: 11px; }
     .status, .empty-cell { font-size: 11px; color: var(--muted); }
-    .empty { padding: 26px 16px; background: #fff; border: 1px solid var(--line); border-radius: 14px; text-align: center; color: var(--muted); }
+    .empty { padding: 34px 16px; background: #fffdf5; border: 1px dashed #cfac58; border-radius: 14px; text-align: center; color: var(--muted); }
     #storage-note { margin-bottom: 10px; color: #8b400b; font-size: 13px; }
-    .sample-note { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; color: var(--muted); font-size: 12px; }
-    .sample-note button { padding: 4px 0; border: 0; background: transparent; color: var(--blue); text-decoration: underline; }
-    dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 30px); border: 1px solid var(--line); border-radius: 16px; color: var(--navy); padding: 22px; }
-    dialog::backdrop { background: #14294388; }
+    .field-note { color: var(--muted); font-size: 12px; }
+    dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 30px); border: 1px solid var(--line); border-radius: 16px; color: var(--text); background: #fffdf5; padding: 22px; }
+    dialog::backdrop { background: #39260880; }
     form { display: grid; gap: 12px; }
+    fieldset { display: grid; gap: 10px; margin: 0; padding: 10px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; }
+    legend { font-size: 13px; padding: 0 4px; }
     .field { display: grid; gap: 5px; font-size: 13px; }
     .actions { justify-content: flex-end; }
     #form-error { color: #a02b2b; font-size: 13px; }
@@ -114,7 +120,6 @@
       </div>
     </div>
     <p id="storage-note" role="status" hidden></p>
-    <div class="sample-note" id="sample-note" hidden><span>예시 카드가 포함되어 있어요.</span><button type="button" id="clear-samples">예시 카드 지우기</button></div>
     <p id="feedback" role="status" class="sr-only"></p>
     <div id="families"></div>
   </main>
@@ -122,9 +127,15 @@
     <form id="card-form">
       <h2 id="editor-title">카드 등록</h2>
       <label class="field">진화 라인<select id="family-select" name="family" required></select></label>
+      <fieldset id="new-family" hidden disabled>
+        <legend>새 진화 라인</legend>
+        <label class="field">기본 포켓몬 이름<input name="baseName" type="text" maxlength="24" required></label>
+        <label class="field">1진화 포켓몬 이름 (선택)<input name="firstName" type="text" maxlength="24"></label>
+        <label class="field">2진화 포켓몬 이름 (선택)<input name="secondName" type="text" maxlength="24"></label>
+      </fieldset>
       <label class="field">진화 단계<select id="stage-select" name="stage" required></select></label>
-      <label class="field">수집 구분<select name="group"><option value="extra">추가 수집</option><option value="basic">기본 수집</option></select></label>
-      <p class="sample-note" id="basic-note" hidden>해당 진화 단계에 기본 카드가 등록되어 있으면 새 카드로 교체됩니다.</p>
+      <label class="field">수집 구분<select name="group"><option value="basic">기본 수집</option><option value="extra">추가 수집</option></select></label>
+      <p class="field-note" id="basic-note" hidden>해당 진화 단계에 기본 카드가 등록되어 있으면 새 카드로 교체됩니다.</p>
       <label class="field">레어도 또는 카드 표기<input name="rarity" type="text" placeholder="예: AR, SAR, ex" maxlength="16" required></label>
       <label class="field">카드 번호<input name="number" type="text" placeholder="예: SV2a 166/165" maxlength="32" required></label>
       <label><input type="checkbox" name="owned"> 보유 중</label>
@@ -138,34 +149,15 @@
   <script>
     'use strict';
 
-    const families = [
-      { id: 'bulbasaur', stages: ['이상해씨', '이상해풀', '이상해꽃'], tint: '#edf8f3' },
-      { id: 'charmander', stages: ['파이리', '리자드', '리자몽'], tint: '#fff3e9' },
-      { id: 'magikarp', stages: ['잉어킹', '갸라도스'], tint: '#edf4fd' }
+    const previousFamilies = [
+      { id: 'bulbasaur', stages: ['이상해씨', '이상해풀', '이상해꽃'] },
+      { id: 'charmander', stages: ['파이리', '리자드', '리자몽'] },
+      { id: 'magikarp', stages: ['잉어킹', '갸라도스'] }
     ];
     const stageNames = ['기본', '1진화', '2진화'];
     const groups = { basic: '기본 수집', extra: '추가 수집' };
     const storageKey = 'pokemon-evolution-dashboard-v1';
-    // 예시 카드 번호와 보유 상태. 실제 소장 카드는 카드 등록에서 입력합니다.
-    const demoCards = [
-      ['bulbasaur', 0, 'basic', 'C', '예시 01', true],
-      ['bulbasaur', 1, 'basic', 'U', '예시 02', true],
-      ['bulbasaur', 2, 'basic', 'R', '예시 03', true],
-      ['bulbasaur', 0, 'extra', 'AR', '예시 04', true],
-      ['bulbasaur', 1, 'extra', 'AR', '예시 05', false],
-      ['bulbasaur', 2, 'extra', 'SAR', '예시 06', false],
-      ['charmander', 0, 'basic', 'C', '예시 07', true],
-      ['charmander', 1, 'basic', 'U', '예시 08', false],
-      ['charmander', 2, 'basic', 'R', '예시 09', true],
-      ['charmander', 0, 'extra', 'AR', '예시 10', false],
-      ['charmander', 2, 'extra', 'ex', '예시 11', true],
-      ['charmander', 2, 'extra', 'SAR', '예시 12', false],
-      ['magikarp', 0, 'basic', 'C', '예시 13', true],
-      ['magikarp', 1, 'basic', 'R', '예시 14', false],
-      ['magikarp', 0, 'extra', 'AR', '예시 15', false]
-    ].map(([family, stage, group, rarity, number, owned], index) => ({
-      id: `example-${index + 1}`, family, stage, group, rarity, number, owned
-    }));
+    const newFamilyValue = 'new';
 
     const byId = (id) => document.getElementById(id);
     const list = byId('families');
@@ -175,8 +167,9 @@
     const form = byId('card-form');
     const familySelect = byId('family-select');
     const stageSelect = byId('stage-select');
+    const newFamilyFields = byId('new-family');
     const formError = byId('form-error');
-    let cards = loadCards();
+    let { families, cards } = loadCollection();
 
     function showStorageNote(message) {
       const note = byId('storage-note');
@@ -184,22 +177,33 @@
       note.hidden = false;
     }
 
-    function loadCards() {
+    function loadCollection() {
       try {
         const saved = localStorage.getItem(storageKey);
-        if (saved === null) return demoCards;
-        const collection = JSON.parse(saved);
-        if (!Array.isArray(collection)) throw new Error('Invalid collection');
-        return collection;
+        if (saved !== null) {
+          const collection = JSON.parse(saved);
+          if (Array.isArray(collection)) {
+            // 이전 버전에서 직접 등록한 카드는 예시 라인을 사용했더라도 유지합니다.
+            const userCards = collection.filter((card) => !card.id.startsWith('example-'));
+            return {
+              cards: userCards,
+              families: previousFamilies.filter((family) => userCards.some((card) => card.family === family.id))
+            };
+          }
+          if (!Array.isArray(collection?.families) || !Array.isArray(collection?.cards)) {
+            throw new Error('Invalid collection');
+          }
+          return collection;
+        }
       } catch {
-        showStorageNote('브라우저의 저장 기록을 불러오지 못했어요. 예시 카드를 표시합니다.');
-        return demoCards;
+        showStorageNote('브라우저의 저장 기록을 불러오지 못했어요.');
       }
+      return { families: [], cards: [] };
     }
 
     function saveCards() {
       try {
-        localStorage.setItem(storageKey, JSON.stringify(cards));
+        localStorage.setItem(storageKey, JSON.stringify({ families, cards }));
         byId('storage-note').hidden = true;
       } catch {
         showStorageNote('브라우저에 저장하지 못했어요. 이 화면을 닫으면 변경 내용이 사라질 수 있습니다.');
@@ -253,7 +257,6 @@
 
     function makeFamily(family, collection, visibleCards) {
       const section = element('section', 'family');
-      section.style.setProperty('--tint', family.tint);
       const heading = element('div', 'family-header');
       const stats = element('div', 'family-progress');
       const basic = collection.filter((card) => card.group === 'basic');
@@ -295,31 +298,26 @@
 
     function render() {
       updateSummary();
-      byId('sample-note').hidden = !cards.some((card) => card.id.startsWith('example-'));
       const query = search.value.trim().replace(/\s+/g, '');
       const sections = [];
       for (const family of families) {
-        if (!family.stages.some((pokemon) => pokemon.includes(query))) continue;
+        if (!family.stages.some((pokemon) => pokemon.replace(/\s+/g, '').includes(query))) continue;
         const collection = cards.filter((card) => card.family === family.id);
         const visibleCards = missing.checked ? collection.filter((card) => !card.owned) : collection;
         if (missing.checked && !visibleCards.length) continue;
         sections.push(makeFamily(family, collection, visibleCards));
       }
       list.replaceChildren(...sections);
-      if (!sections.length) {
+      if (sections.length) return;
+      if (!families.length) {
+        list.append(element('p', 'empty', '아직 등록한 진화 라인이 없어요. 카드 등록으로 첫 카드를 추가해 보세요.'));
+      } else {
         list.append(element('p', 'empty', query ? '조건에 맞는 진화 라인이 없어요.' : '미보유 카드가 없어요.'));
       }
     }
 
     search.addEventListener('input', render);
     missing.addEventListener('change', render);
-    byId('clear-samples').addEventListener('click', () => {
-      cards = cards.filter((card) => !card.id.startsWith('example-'));
-      saveCards();
-      render();
-      byId('add').focus();
-      byId('feedback').textContent = '예시 카드를 지웠어요.';
-    });
     list.addEventListener('change', (event) => {
       const input = event.target;
       const card = cards.find((item) => item.id === input.dataset.card);
@@ -332,42 +330,70 @@
       (updated || missing).focus({ preventScroll: true });
     });
 
-    familySelect.replaceChildren(...families.map((family) => new Option(family.stages.join(' → '), family.id)));
+    function newStageNames() {
+      return ['baseName', 'firstName', 'secondName'].map((field) => form.elements[field].value.trim());
+    }
+
     function updateStageSelect() {
-      const family = families.find((item) => item.id === familySelect.value);
-      stageSelect.replaceChildren(...family.stages.map((name, index) => new Option(`${stageNames[index]} · ${name}`, index)));
+      const creating = familySelect.value === newFamilyValue;
+      newFamilyFields.hidden = !creating;
+      newFamilyFields.disabled = !creating;
+      const stages = creating ? newStageNames() : families.find((family) => family.id === familySelect.value).stages;
+      const previousStage = stageSelect.value;
+      const options = stages.flatMap((name, index) => name ? [new Option(`${stageNames[index]} · ${name}`, index)] : []);
+      stageSelect.replaceChildren(...options);
+      if (options.some((option) => option.value === previousStage)) stageSelect.value = previousStage;
+      stageSelect.disabled = !options.length;
     }
     familySelect.addEventListener('change', updateStageSelect);
+    newFamilyFields.addEventListener('input', updateStageSelect);
     form.elements.group.addEventListener('change', () => {
       byId('basic-note').hidden = form.elements.group.value !== 'basic';
     });
     byId('add').addEventListener('click', () => {
       form.reset();
+      familySelect.replaceChildren(
+        ...families.map((family) => new Option(family.stages.join(' → '), family.id)),
+        new Option('+ 새 진화 라인', newFamilyValue)
+      );
       updateStageSelect();
       formError.hidden = true;
-      byId('basic-note').hidden = true;
+      byId('basic-note').hidden = form.elements.group.value !== 'basic';
       editor.showModal();
     });
     byId('cancel').addEventListener('click', () => editor.close());
+    function showFormError(message) {
+      formError.textContent = message;
+      formError.hidden = false;
+    }
+
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const data = new FormData(form);
-      const family = data.get('family');
+      const creatingFamily = data.get('family') === newFamilyValue;
+      const stages = creatingFamily ? newStageNames() : [];
+      if (creatingFamily && (!stages[0] || (stages[2] && !stages[1]))) {
+        showFormError('기본 포켓몬 이름을 입력하고, 2진화를 추가할 때는 1진화 이름도 입력해 주세요.');
+        return;
+      }
+      if (creatingFamily && families.some((item) => stageNames.every((_, index) => (item.stages[index] || '') === stages[index]))) {
+        showFormError('이미 있는 진화 라인이에요. 목록에서 선택해 주세요.');
+        return;
+      }
+      const family = creatingFamily ? crypto.randomUUID() : data.get('family');
       const stage = Number(data.get('stage'));
       const group = data.get('group');
       const rarity = data.get('rarity').trim();
       const number = data.get('number').trim();
       const owned = data.has('owned');
       if (!rarity || !number) {
-        formError.textContent = '레어도와 카드 번호를 입력해 주세요.';
-        formError.hidden = false;
+        showFormError('레어도와 카드 번호를 입력해 주세요.');
         return;
       }
       const duplicate = cards.find((card) => card.family === family && card.stage === stage &&
         card.number.toLowerCase() === number.toLowerCase() && card.rarity.toLowerCase() === rarity.toLowerCase());
       if (duplicate) {
-        formError.textContent = '같은 카드가 이미 등록되어 있어요.';
-        formError.hidden = false;
+        showFormError('같은 카드가 이미 등록되어 있어요.');
         return;
       }
       const newCard = { id: crypto.randomUUID(), family, stage, group, rarity, number, owned };
@@ -375,6 +401,7 @@
       if (group === 'basic') {
         cards = cards.filter((card) => !(card.family === family && card.stage === stage && card.group === 'basic'));
       }
+      if (creatingFamily) families.push({ id: family, stages: stages.filter(Boolean) });
       cards.push(newCard);
       saveCards();
       editor.close();
