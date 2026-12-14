@@ -1,0 +1,14 @@
+{
+  "source": "https://pokemoncard.co.kr/cards",
+  "cards": [
+    {"name":"이상해씨","set":"포켓몬 카드 151","number":"001/165","rarity":"C","officialId":"BS2023014001"},
+    {"name":"이상해풀","set":"포켓몬 카드 151","number":"002/165","rarity":"U","officialId":"BS2023014002"},
+    {"name":"리자몽 ex","set":"포켓몬 카드 151","number":"006/165","rarity":"RR","officialId":"BS2023014006"},
+    {"name":"뮤 ex","set":"포켓몬 카드 151","number":"151/165","rarity":"RR","officialId":"BS2023014151"},
+    {"name":"이상해씨","set":"포켓몬 카드 151","number":"166/165","rarity":"AR","officialId":"BS2023014166"},
+    {"name":"이상해풀","set":"포켓몬 카드 151","number":"167/165","rarity":"AR","officialId":"BS2023014167"},
+    {"name":"이상해꽃 ex","set":"포켓몬 카드 151","number":"184/165","rarity":"SR","officialId":"BS2023014184"},
+    {"name":"이상해꽃 ex","set":"포켓몬 카드 151","number":"200/165","rarity":"SAR","officialId":"BS2023014200"},
+    {"name":"리자몽 ex","set":"포켓몬 카드 151","number":"201/165","rarity":"SAR","officialId":"BS2023014201"}
+  ]
+}
