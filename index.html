@@ -3,9 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>포켓몬 카드 · 내 바인더</title>
-<link rel="stylesheet" href="style.css?v=home1">
-<header><div class="wrap"><a class="brand" href="#library" aria-label="포켓몬 카드 바인더 목록"><strong><i class="ball" aria-hidden="true"></i>포켓몬 카드</strong></a><button class="yellow" id="create">＋ 바인더 추가</button><button hidden class="yellow" id="open">＋ 카드 등록</button></div></header>
+<link rel="stylesheet" href="style.css?v=find1">
+<header><div class="wrap"><a class="brand" href="#library" aria-label="포켓몬 카드 바인더 목록"><strong><i class="ball" aria-hidden="true"></i>포켓몬 카드</strong></a><input id="findCard" type="search" aria-label="모든 바인더에서 보유 카드 검색" placeholder="보유 카드 검색" autocomplete="off"><button class="yellow" id="create">＋ 바인더 추가</button><button hidden class="yellow" id="open">＋ 카드 등록</button></div></header>
 <main id="library" class="wrap">
+<div id="locations" hidden>
+<section><h2 id="matchCount" role="status"></h2><button id="clearFind">검색 지우기</button></section>
+<div id="matches"></div>
+</div>
 <section><h1>내 바인더 <small id="total"></small></h1></section>
 <div id="shelf"></div>
 </main>
@@ -44,5 +48,5 @@
 <div id="preview"></div><p id="info"></p><button id="more">한 장 추가</button> <button id="remove">한 장 삭제</button></dialog>
 <div id="notice" role="status"></div>
 <script src="cards.js"></script>
-<script src="app.js?v=library2"></script>
+<script src="app.js?v=find1"></script>
 </html>

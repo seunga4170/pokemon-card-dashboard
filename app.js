@@ -70,9 +70,12 @@ function image(card) {
   return img;
 }
 const normalize = s => s.toLowerCase().replace(/\s/g,'');
+function matchesCard(card,q) {
+  return card && normalize(card.name+' '+card.number+' '+card.rarity).includes(q);
+}
 function render() {
   const q = normalize($('filter').value);
-  const cards = q ? owned.filter(c => c && normalize(c.name+' '+c.number+' '+c.rarity).includes(q)) : owned;
+  const cards = q ? owned.filter(c => matchesCard(c,q)) : owned;
   const pages = Math.max(1, Math.ceil(cards.length/size));
   page = Math.min(page,pages-1);
   $('count').textContent = owned.reduce((n,c) => n+(c?.qty || 0),0) + '장';
@@ -224,7 +227,37 @@ $('next').onclick=()=>{page++;render()};
 $('filter').oninput=()=>{page=0;render()};
 
 document.querySelectorAll('.close').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+function findCards() {
+  const q=normalize($('findCard').value);
+  $('locations').hidden=!q;
+  const list=$('matches');
+  list.replaceChildren();
+  if(!q) return;
+  let total=0;
+  books.forEach(book=>book.slots.forEach((card,index)=>{
+    if(!matchesCard(card,q)) return;
+    total+=card.qty;
+    const link=document.createElement('a');
+    link.href='#binder-'+book.id+'/slot/'+(index+1);
+    link.innerHTML='<span class="thumb"></span><span><b></b><small></small><span class="where"></span></span><span aria-hidden="true">›</span>';
+    if(card.path) link.querySelector('.thumb').append(image(card));
+    else link.querySelector('.thumb').innerHTML='<i class="ball"></i>';
+    link.querySelector('b').textContent=card.name+' ×'+card.qty;
+    link.querySelector('small').textContent=card.number+' · '+card.rarity;
+    link.querySelector('.where').textContent=book.name+' · '+(Math.floor(index/size)+1)+'페이지 · '+(index%size+1)+'번 칸';
+    link.style.setProperty('--color',book.color);
+    list.append(link);
+  }));
+  $('matchCount').textContent=total ? '검색 결과 '+total+'장' : '일치하는 보유 카드가 없어요';
+}
+$('findCard').oninput=findCards;
+$('clearFind').onclick=()=>{
+  $('findCard').value='';
+  findCards();
+  $('findCard').focus();
+};
 function showLibrary() {
+  findCards();
   $('total').textContent=books.length+'개';
   $('shelf').replaceChildren();
   books.forEach((book,i)=>{
@@ -261,7 +294,9 @@ function showLibrary() {
 }
 function navigate() {
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-  active=books.findIndex(book=>location.hash==='#binder-'+book.id);
+  const [route,number]=location.hash.split('/slot/');
+  active=books.findIndex(book=>route==='#binder-'+book.id);
+  $('findCard').hidden=active>=0;
   $('library').hidden=$('create').hidden=active>=0;
   $('inside').hidden=$('open').hidden=active<0;
   if(active<0) showLibrary();
@@ -270,6 +305,17 @@ function navigate() {
     owned=book.slots;
     $('bookTitle').textContent=book.name;
     $('inside').style.setProperty('--color',book.color);
+    const index=Number(number)-1;
+    if(Number.isInteger(index) && owned[index]) {
+      $('filter').value='';
+      page=Math.floor(index/size);
+      render();
+      const target=$('slots').children[index%size];
+      target.classList.add('located');
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center'});
+      return;
+    }
     reset();
   }
   window.scrollTo(0,0);
