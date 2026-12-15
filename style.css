@@ -226,3 +226,18 @@ footer,p{line-height:1.6}
 .slot[aria-pressed=true]{outline:3px solid #be2530;outline-offset:1px}
 .slot[aria-pressed=true]:before{content:"✓";background:#be2530;border-color:white}
 @media(max-width:390px){.toolbar{gap:5px;font-size:14px}.toolbar button{padding:7px 9px}#selectionBar{font-size:13px}}
+#scanner.ranked{width:min(760px,96%)}
+#scanner.ranked #frame{width:min(85px,12dvh)}
+#scanner.ranked #prediction{margin:12px 0}
+#scanner.ranked #suggestions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#scanner #suggestions .candidate{display:flex;position:relative;flex-direction:column;align-items:center;gap:5px;padding:4px;font-size:13px;border-radius:12px}
+.candidate img{order:-1;border-radius:6px;aspect-ratio:5/7}
+.candidate b{position:absolute;left:4px;top:4px;background:#ffde00;padding:2px 7px;border-radius:6px}
+.candidate small{background:transparent;padding:0;font-size:12px}
+#scanner #suggestions .candidate:hover{border-color:#1855a0}
+@media(max-width:600px){
+  #scanner.ranked #suggestions{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #scanner.ranked #frame{width:52px}
+  #scanner #suggestions .candidate{font-size:12px;gap:2px}
+  .candidate small{font-size:11px}
+}

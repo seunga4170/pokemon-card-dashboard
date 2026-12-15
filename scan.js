@@ -13,8 +13,75 @@
   }
   async function loadModel() {
     if(!window.tf) await loadScript('tf.js');
-    if(!window.tmImage) await loadScript('tm.js');
-    return tmImage.load('recognition/model.json','recognition/metadata.json');
+    const binary=async file=>{
+      const response=await fetch('recognition/'+file);
+      if(!response.ok) throw Error('Index unavailable');
+      return response.arrayBuffer();
+    };
+    const [weights,means,paths]=await Promise.all([
+      binary('cards.bin'),binary('mean.bin'),
+      fetch('recognition/paths.json').then(r=>r.json())
+    ]);
+    const byPath=new Map(db.map(card=>[card.path,card]));
+    const cards=paths.map(path=>byPath.get(path));
+    if(weights.byteLength!==cards.length*576 || means.byteLength!==384*4 ||
+        cards.some(c=>!c)) throw Error('Index mismatch');
+    const encoder=await tf.loadLayersModel('recognition/encoder.json');
+    return {encoder,cards,features:new Int8Array(weights),center:new Float32Array(means)};
+  }
+  // Pool MobileNetV2 features by region, retaining the card layout.
+  function describe(photo,zoom,{encoder,center}) {
+    const square=document.createElement('canvas');
+    square.width=square.height=128;
+    const ctx=square.getContext('2d'), edge=photo.width/zoom, pad=(photo.width-edge)/2;
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(photo,pad,pad,edge,edge,0,0,128,128);
+    return tf.tidy(()=>{
+      const pixels=tf.browser.fromPixels(square).toFloat().div(127.5).sub(1).expandDims(0);
+      const embedding=tf.avgPool(encoder.predict(pixels),2,2,'valid').reshape([384]);
+      const colors=tf.avgPool(pixels,16,16,'valid').reshape([192]);
+      const unit=t=>t.div(tf.maximum(tf.norm(t),1e-6));
+      return tf.concat([
+        unit(embedding.sub(tf.tensor1d(center))).mul(.72),
+        unit(colors.sub(colors.mean())).mul(.28)
+      ]).dataSync();
+    });
+  }
+  function rank(photo,index) {
+    const scores=new Float32Array(index.cards.length).fill(-1);
+    // Compare a tight framing and two progressively closer crops.
+    for(const zoom of [1,1.12,1.26]) {
+      const query=describe(photo,zoom,index);
+      for(let i=0,offset=0;i<scores.length;i++,offset+=576) {
+        let score=0;
+        for(let k=0;k<576;k++) score+=query[k]*index.features[offset+k];
+        scores[i]=Math.max(scores[i],score/480);
+      }
+      if(scores.some(s=>s>.96))break;
+    }
+    return index.cards.map((card,i)=>({card,score:scores[i]}))
+      .sort((a,b)=>b.score-a.score).slice(0,5);
+  }
+  function showResults(matches) {
+    dialog.classList.add('ranked');
+    message.textContent=matches[0].score<.50
+      ?'일치하는 카드가 뚜렷하지 않아요. 카드 앞면을 다시 찍어 보세요.'
+      :'비슷한 카드 5장 중 번호와 레어도가 맞는 카드를 선택하세요.';
+    for(const [i,{card}] of matches.entries()) {
+      const btn=document.createElement('button');
+      btn.className='candidate';
+      btn.innerHTML='<b></b><span></span><small></small>';
+      btn.querySelector('b').textContent=i+1;
+      btn.append(image(card));
+      btn.querySelector('span').textContent=card.name;
+      btn.querySelector('small').textContent=card.number+' · '+card.rarity;
+      btn.onclick=()=>{
+        dialog.close();
+        selectScanResult(card);
+      };
+      $('suggestions').append(btn);
+    }
+    dialog.scrollTop=0;
   }
   function stopCamera() {
     video.srcObject?.getTracks().forEach(t=>t.stop());
@@ -24,6 +91,7 @@
   }
   function clear() {
     session++;
+    dialog.classList.remove('ranked');
     stopCamera();
     canvas.hidden=true;
     $('hint').hidden=false;
@@ -81,6 +149,7 @@
   async function analyze(source,w,h) {
     const token=session;
     const width=Math.min(w,h*5/7),height=width*7/5;
+    canvas.getContext('2d').imageSmoothingQuality='high';
     canvas.getContext('2d').drawImage(source,(w-width)/2,(h-height)/2,width,height,0,0,224,224);
     stopCamera();
     canvas.hidden=false;
@@ -89,26 +158,11 @@
     message.textContent='AI가 카드를 확인하고 있어요…';
     try {
       model??=loadModel();
-      const results=await (await model).predict(canvas);
+      const index=await model;
       if(token!==session)return;
-      results.sort((a,b)=>b.probability-a.probability);
-      const best=results[0];
-      if(best.className==='기타' && best.probability>.95){
-        message.textContent='지원하는 5종으로 인식되지 않았어요. 다시 촬영하거나 이름으로 검색해 주세요.';
-        return;
-      }
-      message.textContent=best.className==='기타'||best.probability<.65?'인식이 불확실해요. 다시 찍거나 후보를 골라 주세요.':'포켓몬 이름을 누르면 카드를 검색해요.';
-      for(const item of results.filter(x=>x.className!=='기타' && x.probability>=.005).slice(0,3)){
-        const btn=document.createElement('button');
-        btn.textContent=item.className+' '+Math.round(item.probability*100)+'%';
-        btn.onclick=()=>{
-          dialog.close();
-          $('name').value=item.className;
-          search(true);
-          $('name').focus();
-        };
-        $('suggestions').append(btn);
-      }
+      message.textContent=index.cards.length.toLocaleString('ko-KR')+'장과 비교하고 있어요…';
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      if(token===session) showResults(rank(canvas,index));
     } catch {
       model=null;
       if(token===session) message.textContent='모델을 실행하지 못했어요. 새로고침하거나 이름으로 검색해 주세요.';

@@ -65,7 +65,10 @@ function image(card) {
   img.alt = card.name + ' ' + card.number;
   img.loading = 'lazy';
   img.referrerPolicy = 'no-referrer';
-  img.onerror = () => img.replaceWith(document.createTextNode(img.alt + ' · 이미지 로드 실패'));
+  img.onerror = () => {
+    img.onerror=()=>img.replaceWith(document.createTextNode(img.alt+' · 이미지 로드 실패'));
+    img.src=img.src.replace('.webp?', '.png?');
+  };
   img.src = 'https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/' + card.path + '.webp?w=400';
   return img;
 }
@@ -254,6 +257,17 @@ function openPicker(index) {
   $('name').value='';
   search(true);
   picker.showModal();
+}
+function selectScanResult(card) {
+  $('name').value=card.name;
+  search(true);
+  $('rarity').value=card.rarity;
+  search(false);
+  const match=Array.from($('results').children).find(btn=>choiceCards.get(btn)===card);
+  if(!match)return;
+  if(wishing || !queue.includes(card)) match.click();
+  match.focus({preventScroll:true});
+  match.scrollIntoView({block:'nearest'});
 }
 function updateChoice(card) {
   selected=card;

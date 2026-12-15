@@ -16,12 +16,16 @@ cards.js는 2026년 12월 14일 기준으로 정리한 5,744개 이미지 경로
 
 첫 화면 위시리스트는 pokemon-wishes-v1에 저장됩니다. 이미지 경로로 구분한 카드 종류 중 현재 보유한 종류의 비율을 표시합니다. 마지막 한 장을 삭제하면 다시 미획득으로 표시합니다. ‘획득 등록’으로 빈칸에 한 장을 추가하거나 일반 카드 등록을 이용하세요. 위시리스트에서 빼도 보유 카드는 유지됩니다.
 
-## AI 카드 인식 체험판
+## AI 유사 카드 검색
 
-카드 등록 또는 위시리스트의 카드 담기에서 AI 카드 인식을 누릅니다. 카메라 사용을 허용하거나 사진을 선택하세요. 세로 카드 한 장이 화면 중앙을 가득 채우게 맞추고, 제시된 후보를 눌러 기존 카드 검색을 이어갑니다. 카메라에는 HTTPS 또는 localhost가 필요합니다.
+카드 등록 또는 위시리스트의 카드 담기에서 AI 카드 인식을 누릅니다. 세로 카드 앞면이 중앙에 오도록 촬영하거나 사진을 선택하세요. 제안된 다섯 장 중 하나를 누르면 그 카드가 등록 창에서 선택됩니다. 카드 번호와 레어도를 확인한 후 추가합니다. 카메라에는 HTTPS 또는 localhost가 필요합니다.
 
-- Google Teachable Machine 이미지 라이브러리(@teachablemachine/image 0.8.5)의 createTeachable과 TensorFlow.js 1.3.1로 MobileNet V2(0.35, 224px)를 전이 학습했습니다. 웹 편집기에서 직접 만든 프로젝트 파일은 없습니다.
-- 피카츄, 이브이, 리자몽, 뮤, 잠만보와 기타 총 6개 분류입니다. 이름과 일러스트가 다른 카드의 인식은 제한적입니다. 레어도와 번호는 직접 선택합니다.
-- 공식 이미지 72장 중 각 분류에서 1장씩 총 6장을 학습 전에 제외했습니다. 카드 중앙을 기준으로 세로 사진을 자르고 224×224로 변환합니다. 카메라 촬영과 분석은 브라우저에서 이루어집니다. 원본 학습 이미지는 배포하지 않습니다.
-- recognition 폴더에 모델과 브라우저용 라이브러리를 함께 제공합니다. [Teachable Machine](https://github.com/googlecreativelab/teachablemachine-community/tree/master/libraries/image), [TensorFlow.js](https://github.com/tensorflow/tfjs), [라이선스](recognition/LICENSE.txt)
-시범 검증에서는 학습에서 제외한 공식 이미지 6장 중 5장의 최상위 분류가 일치했습니다. 기타 1장은 피카츄로 오분류했습니다. 실물 카드 인식 정확도는 측정하지 않았습니다.
+기존 티처블 머신 5종 분류를 이미지 검색으로 교체했습니다. Google의 사전 학습된 MobileNet V2(폭 배율 0.35)에서 block_9_add까지 사용합니다. 128×128 입력의 특징을 4×4 영역별로 평균 내고 8×8 색상 정보와 함께 비교합니다. 특징과 색상의 정규화된 내적에 각각 72%, 28%를 반영합니다. 세 가지 확대 비율 중 가장 높은 점수를 사용하며, 첫 비교에서 0.96을 넘는 후보가 있으면 바로 결과를 반환합니다.
+
+인덱스는 recognition/cards.js 순서로 카드마다 576바이트를 사용합니다. 원본 카드 이미지와 촬영 사진은 저장소에 포함하지 않습니다. 특징 추출과 검색은 브라우저에서 실행하며 촬영 사진은 서버로 전송하지 않습니다. 후보 썸네일은 포켓몬 카드 공식 사이트에서 불러옵니다. 동일 일러스트의 미러 카드, 반사광, 기울어짐은 결과에 영향을 줄 수 있습니다.
+
+- [TensorFlow.js 1.3.1](https://github.com/tensorflow/tfjs) 및 [MobileNet V2 원본 가중치](https://storage.googleapis.com/teachable-machine-models/mobilenet_v2_weights_tf_dim_ordering_tf_kernels_0.35_224_no_top/model.json)
+- [라이선스](recognition/LICENSE.txt)
+인덱스 재생성 시 paths.json 순서로 0부터 번호를 붙인 카드 이미지를 training-local/refs/0.webp 등의 경로에 준비하고 Python, NumPy, Pillow 환경에서 python build_index.py를 실행합니다.
+
+공식 이미지 5,743종을 검색합니다. 요씽리스V S8 110은 공식 이미지가 열리지 않아 이미지 검색에서 제외했습니다.

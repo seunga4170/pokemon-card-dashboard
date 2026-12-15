@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>포켓몬 카드 · 내 바인더</title>
-<link rel="stylesheet" href="style.css?v=delete1">
+<link rel="stylesheet" href="style.css?v=similar1">
 <header><div class="wrap"><a class="brand" href="#library" aria-label="포켓몬 카드 바인더 목록"><strong><i class="ball" aria-hidden="true"></i>포켓몬 카드</strong></a><input id="findCard" type="search" aria-label="모든 바인더에서 보유 카드 검색" placeholder="보유 카드 검색" autocomplete="off"><button class="yellow" id="create">＋ 바인더 추가</button><button hidden class="yellow" id="open">＋ 카드 등록</button></div></header>
 <main id="library" class="wrap">
 <div id="locations" hidden>
@@ -75,18 +75,18 @@
 <button class="yellow" id="add" disabled>바인더에 추가</button></div>
 </dialog>
 <dialog id="scanner" aria-labelledby="scanHeading">
-<section><h2 id="scanHeading">AI 카드 인식</h2><button class="close" aria-label="닫기">×</button></section>
+<section><h2 id="scanHeading">AI 유사 카드 검색</h2><button class="close" aria-label="닫기">×</button></section>
 <div id="frame"><video id="camera" muted playsinline autoplay hidden></video><canvas id="photo" width="224" height="224" hidden></canvas><span id="hint">카드 앞면 한 장을 세로로<br>화면에 꽉 맞춰 주세요.</span></div>
 <p id="prediction" role="status">사진은 이 기기에서만 분석해요.</p>
 <div class="scanActions"><button id="shoot" class="yellow">카메라 켜기</button><button id="upload">사진 선택</button></div>
 <input type="file" id="file" accept="image/*" hidden>
 <div id="suggestions"></div>
-<footer>현재 5종을 인식할 수 있어요. 예측 결과가 실제 카드와 다를 수 있어요.</footer>
+<footer>그림이 같은 일반 카드와 미러 카드는 구분하기 어려워요. 등록 전 카드 번호를 확인하세요.</footer>
 </dialog>
 <dialog id="detail"><section><h2 id="heading"></h2><button aria-label="닫기" class="close">×</button></section>
 <div id="preview"></div><p id="info"></p><button id="move">이동 · 위치 교환</button><button id="more">한 장 추가</button> <button id="remove">한 장 삭제</button></dialog>
 <div id="notice" role="status"></div>
 <script src="cards.js"></script>
-<script src="app.js?v=delete1"></script>
-<script src="scan.js?v=scan1"></script>
+<script src="app.js?v=similar1"></script>
+<script src="scan.js?v=similar1"></script>
 </html>
