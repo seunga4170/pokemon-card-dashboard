@@ -397,6 +397,7 @@ function showLibrary() {
     link.href='#binder-'+book.id;
     link.innerHTML='<div class="book"><i class="ball"></i></div><b></b><span></span>';
     link.style.setProperty('--color',book.color);
+    paintCover(link.querySelector('.book'),book.photo);
     link.querySelector('b').textContent=book.name;
     const count=book.slots.reduce((n,c)=>n+(c?.qty || 0),0);
     link.querySelector('span').textContent=count+'장 · '+book.slots.length/size+'페이지';
@@ -464,8 +465,103 @@ for(const [name,color] of Object.entries(colors)) {
   radio.onchange=()=>$('sample').style.setProperty('--color',color);
   $('palette').append(radio);
 }
+// Keep the compressed image and its framing together in the binder record.
+let draftPhoto=null, coverVersion=0, dragCover=null;
+function paintCover(book,photo) {
+  book.classList.toggle('hasPhoto',!!photo);
+  if(!photo) {
+    book.querySelector('.artWindow')?.remove();
+    return;
+  }
+  let img=book.querySelector('.coverArt');
+  if(!img) {
+    img=new Image();
+    img.className='coverArt';
+    img.alt='';
+    img.draggable=false;
+    img.src=photo.src;
+    const frame=document.createElement('div');
+    frame.className='artWindow';
+    frame.append(img);
+    book.append(frame);
+  }
+  // The area to the right of the spine occupies 88% of the book.
+  const scale=photo.zoom/100;
+  img.style.width=Math.max(1,photo.ratio/.704)*scale*100+'%';
+  img.style.height=Math.max(1,.704/photo.ratio)*scale*100+'%';
+  img.style.left=photo.x+'%';
+  img.style.top=photo.y+'%';
+  img.style.transform='translate(-'+photo.x+'%,-'+photo.y+'%)';
+}
+function setPhoto(photo) {
+  draftPhoto=photo;
+  dragCover=null;
+  $('sample').querySelector('.artWindow')?.remove();
+  paintCover($('sample'),photo);
+  $('chooseCover').textContent=photo?'사진 변경':'사진 선택';
+  $('removeCover').hidden=$('adjustCover').hidden=!photo;
+  $('coverZoom').value=photo?.zoom??100;
+  $('coverHelp').textContent=photo?'표지 사진을 끌어 위치를 조절하세요.':'JPG, PNG, WebP, AVIF 사진을 사용할 수 있어요.';
+  $('submitBook').disabled=false;
+}
+$('chooseCover').onclick=()=>$('coverFile').click();
+$('removeCover').onclick=()=>{coverVersion++;setPhoto(null)};
+$('editor').addEventListener('close',()=>{coverVersion++;setPhoto(null)});
+$('coverFile').onchange=async e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if(!file)return;
+  const version=++coverVersion;
+  const source=new Image();
+  source.src=URL.createObjectURL(file);
+  $('submitBook').disabled=true;
+  $('coverHelp').textContent='사진을 준비하고 있어요…';
+  try {
+    await source.decode();
+    if(version!==coverVersion)return;
+    const canvas=document.createElement('canvas');
+    let src;
+    for(const limit of [900,700,520,380,280]) {
+      const factor=Math.min(1,limit/Math.max(source.naturalWidth,source.naturalHeight));
+      canvas.width=Math.max(1,Math.round(source.naturalWidth*factor));
+      canvas.height=Math.max(1,Math.round(source.naturalHeight*factor));
+      canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
+      src=canvas.toDataURL('image/webp',.82);
+      if(src.length<85000)break;
+    }
+    if(!src.startsWith('data:image/'))throw Error();
+    setPhoto({src,ratio:canvas.width/canvas.height,x:50,y:50,zoom:100});
+  } catch {
+    if(version===coverVersion)$('coverHelp').textContent='사진을 읽을 수 없어요. 다른 사진을 선택해 주세요.';
+  } finally {
+    URL.revokeObjectURL(source.src);
+    if(version===coverVersion)$('submitBook').disabled=false;
+  }
+};
+$('coverZoom').oninput=e=>{
+  draftPhoto.zoom=Number(e.target.value);
+  paintCover($('sample'),draftPhoto);
+};
+$('resetCover').onclick=()=>setPhoto({...draftPhoto,x:50,y:50,zoom:100});
+$('sample').onpointerdown=e=>{
+  if(!draftPhoto || !e.isPrimary)return;
+  const box=$('sample'),img=box.querySelector('.coverArt');
+  box.setPointerCapture(e.pointerId);
+  dragCover={x:e.clientX,y:e.clientY,startX:draftPhoto.x,startY:draftPhoto.y,
+    width:img.offsetWidth-img.parentElement.clientWidth,height:img.offsetHeight-img.parentElement.clientHeight};
+};
+$('sample').onpointermove=e=>{
+  if(!dragCover||!e.isPrimary)return;
+  const d=dragCover,clamp=n=>Math.max(0,Math.min(100,n));
+  if(d.width>0)draftPhoto.x=clamp(d.startX-100*(e.clientX-d.x)/d.width);
+  if(d.height>0)draftPhoto.y=clamp(d.startY-100*(e.clientY-d.y)/d.height);
+  paintCover($('sample'),draftPhoto);
+};
+$('sample').onlostpointercapture=()=>{dragCover=null};
 function editBook(editing) {
   const book=editing ? books[active] : null;
+  coverVersion++;
+  setPhoto(book?.photo ? {...book.photo} : null);
   $('editTitle').textContent=editing ? '표지 편집' : '바인더 추가';
   $('bookName').value=book?.name ?? '';
   $('bookName').setCustomValidity('');
@@ -478,6 +574,7 @@ function editBook(editing) {
 $('bookName').oninput=()=>$('bookName').setCustomValidity('');
 $('bookForm').onsubmit=e=>{
   e.preventDefault();
+  if($('submitBook').disabled)return;
   const name=$('bookName').value.trim();
   if(!name) {
     $('bookName').setCustomValidity('바인더 이름을 입력해 주세요.');
@@ -488,6 +585,9 @@ $('bookForm').onsubmit=e=>{
   const next=books.slice();
   if(active<0) next.push({id:crypto.randomUUID(),name,color,slots:Array(size).fill(null)});
   else next[active]={...books[active],name,color};
+  const changed=next[active<0?next.length-1:active];
+  if(draftPhoto) changed.photo={...draftPhoto};
+  else delete changed.photo;
   if(!storeBooks(next))return;
   $('editor').close();
   if(active<0) showLibrary();
