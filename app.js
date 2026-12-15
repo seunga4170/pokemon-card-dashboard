@@ -5,7 +5,38 @@ const key = 'pokemon-library-v1';
 let books = [], active = -1, snapshot;
 const colors = {'빨강':'#da343c','주황':'#f67831','노랑':'#ffda21','초록':'#24a47a','하늘':'#42bade','파랑':'#275bb7','보라':'#8551c9','분홍':'#ed719d','검정':'#343e50'};
 const picker = $('picker'), detail = $('detail');
-const size = 9;
+const layouts={4:2,6:2,9:3,12:4,16:4};
+let size=9;
+function capacity(book) {
+  return book.capacity ?? 9;
+}
+function layoutName(n) {
+  return layouts[n]+'×'+n/layouts[n];
+}
+// Retain absolute slot indices, including gaps, plus any blank pages at the end.
+function resizedSlots(book,n) {
+  const used=book.slots.findLastIndex(Boolean)+1;
+  const old=capacity(book);
+  const blanks=book.slots.length/old-Math.ceil(used/old);
+  const length=(Math.ceil(used/n)+blanks)*n;
+  return book.slots.slice(0,length).concat(Array(Math.max(0,length-book.slots.length)).fill(null));
+}
+function applyLayout(book) {
+  size=capacity(book);
+  $('inside').style.setProperty('--cols',layouts[size]);
+  $('inside').dataset.cols=layouts[size];
+}
+function previewLayout(){
+  const book=books[active],n=Number($('layoutSize').value);
+  const changed=book && capacity(book)!==n;
+  $('layoutSummary').textContent=changed
+    ? book.slots.length/capacity(book)+'페이지 → '+resizedSlots(book,n).length/n+'페이지 · 카드 순서와 중간 빈칸은 유지됩니다.'
+    : '페이지당 '+n+'칸 · 가로 '+layouts[n]+'칸, 세로 '+n/layouts[n]+'칸';
+}
+for(const n of Object.keys(layouts).map(Number)){
+  $('layoutSize').add(new Option(layoutName(n)+'  ('+n+'칸)',n));
+}
+$('layoutSize').onchange=previewLayout;
 let owned = [], page = 0, selected, timer, writable = true;
 function notice(message) {
   clearTimeout(timer);
@@ -30,7 +61,7 @@ function migrate() {
 try {
   snapshot = localStorage.getItem(key);
   books = snapshot === null ? migrate() : JSON.parse(snapshot);
-  if (!Array.isArray(books) || !books.every(b => typeof b.name==='string' && Array.isArray(b.slots) && b.slots.length && b.slots.length%size===0)) throw Error();
+  if (!Array.isArray(books) || !books.every(b => typeof b.name==='string' && Array.isArray(b.slots) && b.slots.length && Number.isInteger(capacity(b)) && layouts[capacity(b)] && b.slots.length%capacity(b)===0)) throw Error();
   // Keep existing links stable when another binder is removed.
   books.forEach((book,i)=>book.id ??= String(i+1));
 } catch {
@@ -376,6 +407,7 @@ function findCards() {
     else link.querySelector('.thumb').innerHTML='<i class="ball"></i>';
     link.querySelector('b').textContent=card.name+' ×'+card.qty;
     link.querySelector('small').textContent=card.number+' · '+card.rarity;
+    const size=capacity(book);
     link.querySelector('.where').textContent=book.name+' · '+(Math.floor(index/size)+1)+'페이지 · '+(index%size+1)+'번 칸';
     link.style.setProperty('--color',book.color);
     list.append(link);
@@ -399,8 +431,9 @@ function showLibrary() {
     link.style.setProperty('--color',book.color);
     paintCover(link.querySelector('.book'),book.photo);
     link.querySelector('b').textContent=book.name;
+    const size=capacity(book);
     const count=book.slots.reduce((n,c)=>n+(c?.qty || 0),0);
-    link.querySelector('span').textContent=count+'장 · '+book.slots.length/size+'페이지';
+    link.querySelector('span').textContent=layoutName(size)+' · '+count+'장 · '+book.slots.length/size+'페이지';
     const tile=document.createElement('article');
     const remove=document.createElement('button');
     remove.className='deleteBook';
@@ -436,6 +469,7 @@ function navigate() {
   if(active<0) showLibrary();
   else {
     const book=books[active];
+    applyLayout(book);
     owned=book.slots;
     $('bookTitle').textContent=book.name;
     $('inside').style.setProperty('--color',book.color);
@@ -562,7 +596,9 @@ function editBook(editing) {
   const book=editing ? books[active] : null;
   coverVersion++;
   setPhoto(book?.photo ? {...book.photo} : null);
-  $('editTitle').textContent=editing ? '표지 편집' : '바인더 추가';
+  $('layoutSize').value=book?capacity(book):9;
+  previewLayout();
+  $('editTitle').textContent=editing ? '바인더 편집' : '바인더 추가';
   $('bookName').value=book?.name ?? '';
   $('bookName').setCustomValidity('');
   const color=book?.color ?? Object.values(colors)[books.length%Object.keys(colors).length];
@@ -583,8 +619,9 @@ $('bookForm').onsubmit=e=>{
   }
   const color=$('bookForm').elements.color.value;
   const next=books.slice();
-  if(active<0) next.push({id:crypto.randomUUID(),name,color,slots:Array(size).fill(null)});
-  else next[active]={...books[active],name,color};
+  const n=Number($('layoutSize').value);
+  if(active<0) next.push({id:crypto.randomUUID(),name,color,capacity:n,slots:Array(n).fill(null)});
+  else next[active]={...books[active],name,color,capacity:n,slots:resizedSlots(books[active],n)};
   const changed=next[active<0?next.length-1:active];
   if(draftPhoto) changed.photo={...draftPhoto};
   else delete changed.photo;
@@ -592,10 +629,14 @@ $('bookForm').onsubmit=e=>{
   $('editor').close();
   if(active<0) showLibrary();
   else {
+    if(size!==n) page=Math.floor(page*size/n);
+    applyLayout(books[active]);
+    owned=books[active].slots;
+    render();
     $('bookTitle').textContent=name;
     $('inside').style.setProperty('--color',color);
   }
-  notice(active<0 ? '바인더를 추가했어요.' : '표지를 저장했어요.');
+  notice(active<0 ? '바인더를 추가했어요.' : '바인더를 저장했어요.');
 };
 $('create').onclick=()=>editBook(false);
 $('edit').onclick=()=>editBook(true);
@@ -606,7 +647,7 @@ navigate();
 function transfer(card,from,to,index) {
   const next=books.map(book=>({...book,slots:book.slots.slice()}));
   const target=next[to].slots;
-  if(index>=target.length) target.push(...Array(size).fill(null));
+  if(index>=target.length) target.push(...Array(capacity(next[to])).fill(null));
   const other=target[index];
   if(from===null && other) return;
   if(from!==null) next[active].slots[from]=other;
@@ -657,6 +698,9 @@ function chooseDestination(card,from) {
     action.textContent=acquire?'바인더에 추가':'이동';
     grid.replaceChildren();
     const to=Number(book.value), slots=books[to].slots;
+    const size=capacity(books[to]);
+    grid.style.setProperty('--cols',layouts[size]);
+    grid.style.setProperty('--rows',size/layouts[size]);
     for(let i=0;i<size;i++) {
       const index=Number(pages.value)*size+i, other=slots[index];
       const btn=document.createElement('button');
@@ -675,6 +719,7 @@ function chooseDestination(card,from) {
     }
   }
   function listPages() {
+    const size=capacity(books[book.value]);
     const count=books[book.value].slots.length/size;
     pages.replaceChildren(...Array.from({length:count},(_,i)=>new Option((i+1)+'페이지',i)),new Option('＋ 새 페이지',count));
     if(!acquire && Number(book.value)===active) pages.value=Math.floor(from/size);

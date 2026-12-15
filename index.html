@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>포켓몬 카드 · 내 바인더</title>
-<link rel="stylesheet" href="style.css?v=cover1">
+<link rel="stylesheet" href="style.css?v=layout1">
 <header><div class="wrap"><a class="brand" href="#library" aria-label="포켓몬 카드 바인더 목록"><strong><i class="ball" aria-hidden="true"></i>포켓몬 카드</strong></a><input id="findCard" type="search" aria-label="모든 바인더에서 보유 카드 검색" placeholder="보유 카드 검색" autocomplete="off"><button class="yellow" id="create">＋ 바인더 추가</button><button hidden class="yellow" id="open">＋ 카드 등록</button></div></header>
 <main id="library" class="wrap">
 <div id="locations" hidden>
@@ -14,7 +14,7 @@
 <div id="shelf"></div>
 </main>
 <main id="inside" hidden class="wrap">
-<section class="toolbar"><a href="#library">‹ 바인더 목록</a><button id="deleteMode">카드 삭제</button><button id="edit">표지 편집</button></section>
+<section class="toolbar"><a href="#library">‹ 바인더 목록</a><button id="deleteMode">카드 삭제</button><button id="edit">바인더 편집</button></section>
 <section><h1><span id="bookTitle"></span> <small id="count"></small></h1>
 <input id="filter" type="search" aria-label="바인더 검색" placeholder="보유 카드 검색"></section>
 <div id="selectionBar" hidden>
@@ -65,6 +65,8 @@
 </div>
 <p id="coverHelp" role="status"></p>
 <label>바인더 이름<input id="bookName" required maxlength="24" placeholder="예) 피카츄 컬렉션" autocomplete="off" autofocus></label>
+<label class="layoutField">페이지 배열 (가로 × 세로)<select id="layoutSize"></select></label>
+<p id="layoutSummary" role="status"></p>
 <fieldset><legend>표지 색상</legend><div id="palette"></div></fieldset>
 <button class="yellow" id="submitBook">저장</button>
 </form>
@@ -99,6 +101,6 @@
 <div id="preview"></div><p id="info"></p><button id="move">이동 · 위치 교환</button><button id="more">한 장 추가</button> <button id="remove">한 장 삭제</button></dialog>
 <div id="notice" role="status"></div>
 <script src="cards.js"></script>
-<script src="app.js?v=cover1"></script>
+<script src="app.js?v=layout1"></script>
 <script src="scan.js?v=similar1"></script>
 </html>

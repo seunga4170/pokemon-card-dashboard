@@ -255,3 +255,16 @@ footer,p{line-height:1.6}
 #coverZoom{width:100%;padding:0;display:block;height:24px;accent-color:#da343c}
 #resetCover{border:none;font-size:12px;color:#1855a0;padding:4px}
 #coverHelp{text-align:center;font-size:13px;margin:0 0 14px}
+.layoutField{display:block;margin-top:12px}
+#layoutSummary{font-size:13px;margin:5px 0;color:#1855a0}
+#slots,#destGrid{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+#inside[data-cols="2"]{max-width:480px}
+#inside[data-cols="4"]{max-width:740px}
+#destGrid{width:min(100%,calc(31dvh * var(--cols,3) / var(--rows,3)))}
+@media(max-width:450px){
+  .toolbar{gap:5px;font-size:13px}
+  .toolbar button{padding:7px 8px;font-size:13px}
+  #inside[data-cols="4"] #slots{gap:5px}
+  #inside[data-cols="4"] .qty{font-size:11px;padding:2px 5px}
+  #inside[data-cols="4"] .slot.located:after{font-size:10px;padding:2px}
+}
