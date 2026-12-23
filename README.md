@@ -48,3 +48,19 @@ cards.js는 2026년 12월 14일 기준으로 정리한 5,744개 이미지 경로
 인덱스 재생성 시 paths.json 순서로 0부터 번호를 붙인 카드 이미지를 training-local/refs/0.webp 등의 경로에 준비하고 Python, NumPy, Pillow 환경에서 python build_index.py를 실행합니다.
 
 공식 이미지 5,743종을 검색합니다. 요씽리스V S8 110은 공식 이미지가 열리지 않아 이미지 검색에서 제외했습니다.
+
+## 카드 목록 자동 업데이트
+
+`.github/workflows/cards-and-pages.yml`은 매일 한국 시간 오전 9시 17분에 공식 카드 검색의 최신 목록을 확인합니다. 새 카드가 있을 때만 `cards.js`, `recognition/paths.json`, `recognition/cards.bin`에 추가하고 같은 작업에서 GitHub Pages에 배포합니다. 기존 카드 경로와 인식 벡터 및 평균 벡터는 변경하지 않으며, 바인더와 Firebase에는 접근하지 않습니다.
+
+### 처음 설정하기
+
+1. GitHub 저장소 Settings → Pages → Build and deployment의 Source를 **GitHub Actions**로 설정합니다. 기존 브랜치 방식에서는 Actions의 자동 커밋이 Pages 배포를 시작하지 않습니다.
+2. Actions → Card catalog and Pages → Run workflow의 `check_only`를 켠 채 실행해 공식 사이트의 목록과 상세 정보 조회가 성공하는지 확인합니다. 이 실행은 저장소 또는 배포를 바꾸지 않습니다.
+3. 확인이 성공하면 매일 예약 실행이 새 카드 추가 및 배포를 담당합니다. 즉시 반영하려면 `check_only`를 끄고 직접 실행합니다.
+
+공식 사이트의 robots.txt와 서버 응답을 확인하고, 현재 MEGA 카드 목록과 충분히 일치하는 지점이 나오지 않거나 이미지/번호/인덱스가 맞지 않으면 업데이트 전체를 중단합니다. 사이트 구조가 바뀌거나 자동 접근이 허용되지 않으면 Actions 로그를 확인하고 기존 사이트를 유지합니다. 이미지 파일 자체를 GitHub에 복제하지 않고 인식용 특징 벡터만 계산합니다. 공식 사이트의 이용 조건도 준수해야 합니다.
+
+GitHub 공개 저장소는 60일간 저장소 활동이 없으면 예약 작업이 비활성화될 수 있습니다. 이 경우 Actions 화면에서 다시 활성화합니다. 일반 코드 수정은 main에 푸시하면 배포됩니다.
+
+로컬에서 테스트하려면 Python 3.12 환경에서 `python -m unittest discover -s tests -v`를 실행합니다. 실제 조회에는 `numpy`, `Pillow`, `playwright`와 Chromium 설치가 필요합니다. `python update_cards.py --check-only`는 새 카드 정보를 확인하되 파일에는 쓰지 않습니다.
