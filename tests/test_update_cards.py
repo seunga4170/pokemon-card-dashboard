@@ -19,6 +19,9 @@ class CardUpdateTests(unittest.TestCase):
         })
         self.assertEqual(as_card('SV/SV8a/SV8a_002_m', '리피아', '002/187', '')['rarity'], '미러')
         self.assertEqual(as_card('MEGA/MG/MG_001', '카드', '001/010', '', 'jpeg')['imageExt'], 'jpeg')
+        self.assertEqual(as_card('MEGA/MG/MG_WAT', '기본 물 에너지', '', '', 'jpeg')['number'], 'MG WAT')
+        with self.assertRaises(ValueError):
+            as_card('MEGA/MG/MG_WAT', '포켓몬', '', '', 'jpeg')
         with self.assertRaises(ValueError):
             as_card('S/S6/S6K_074', '제라오라 V', '075/070', 'SR')
 
