@@ -8,15 +8,16 @@ const codecSource=readFileSync('collection-codec.js','utf8');
 const blank={books:[{id:'local',name:'My binder',capacity:4,slots:[null,{name:'Card',qty:1},null,null]}],wishes:[]};
 const tick=()=>new Promise(resolve=>setTimeout(resolve,5));
 
-async function harness({configured=true,initial=null,guest=blank}={}) {
+async function harness({configured=true,initial=null,guest=blank,authPending=false}={}) {
   let raw=initial===null?null:{collection:initial}, userCallback, connectionCallback, remoteCallback, view, alerts=[], patches=[], transactions=0;
   const snapshot=value=>({val:()=>value==null?null:structuredClone(value)});
   const current=path=>path.endsWith('/collectionV2')?raw?.collectionV2??null:raw;
   const publish=()=>remoteCallback?.(snapshot(raw?.collectionV2??null));
   const elements=new Map();
-  const element=id=>{if(!elements.has(id))elements.set(id,{dataset:{}});return elements.get(id);};
+  const body={dataset:{collectionState:'loading'}};
+  const element=id=>{if(!elements.has(id))elements.set(id,{dataset:{},textContent:''});return elements.get(id);};
   const sdk={initializeApp:()=>({}),getAuth:()=>({}),getDatabase:()=>({}),ref:(_,path)=>path,
-    onAuthStateChanged:(_,callback)=>{userCallback=callback;callback(null);},
+    onAuthStateChanged:(_,callback)=>{userCallback=callback;if(!authPending)callback(null);},
     onValue:(path,callback)=>{
       if(path==='.info/connected'){connectionCallback=callback;callback({val:()=>true});}
       else {remoteCallback=callback;callback(snapshot(current(path)));}
@@ -45,7 +46,7 @@ async function harness({configured=true,initial=null,guest=blank}={}) {
     },
     GoogleAuthProvider:class {},signInWithPopup:async()=>{},signOut:async()=>userCallback(null)
   };
-  const context={window:{firebaseConfig:configured?{apiKey:'test',authDomain:'test',databaseURL:'test',projectId:'test',appId:'test'}:{},addEventListener(){}},document:{getElementById:element,querySelectorAll:()=>[],addEventListener(){}},
+  const context={window:{firebaseConfig:configured?{apiKey:'test',authDomain:'test',databaseURL:'test',projectId:'test',appId:'test'}:{},addEventListener(){}},document:{body,getElementById:element,querySelectorAll:()=>[],addEventListener(){}},
     console,TextEncoder,setTimeout,clearTimeout,key:'books',wishKey:'wishes',localStorage:{getItem:k=>k==='books'&&guest?JSON.stringify(guest.books):null},
     loadSDK:async()=>sdk,validBooks:Array.isArray,readLocalCollection:()=>structuredClone(guest),
     showCollection:data=>{view=data;},restoreLocalCollection:()=>{view=guest;},navigate(){},notice(){},confirm:()=>true,alert:message=>alerts.push(message),
@@ -55,7 +56,7 @@ async function harness({configured=true,initial=null,guest=blank}={}) {
   vm.runInContext(source,context);
   await tick();
   const codec=context.window.collectionCodec;
-  return {sync:()=>context.window.cloudSync,view:()=>JSON.parse(JSON.stringify(view)),raw:()=>raw,alerts,element,patches,codec,transactions:()=>transactions,
+  return {sync:()=>context.window.cloudSync,view:()=>JSON.parse(JSON.stringify(view)),raw:()=>raw,alerts,element,patches,codec,transactions:()=>transactions,body,
     login:async()=>{userCallback({uid:'test',email:'test@example.com'});await tick();},logout:()=>userCallback(null),
     remote:(data,notify=true)=>{raw.collectionV2={revision:raw.collectionV2.revision+1,records:codec.encode(data)};if(notify)publish();},
     connect:value=>connectionCallback({val:()=>value})};
@@ -65,6 +66,29 @@ test('unconfigured Firebase leaves local storage mode active',async()=>{
   const h=await harness({configured:false});
   assert.equal(h.sync(),undefined);
   assert.match(h.element('syncStatus').textContent,/Firebase/);
+  assert.equal(h.body.dataset.collectionState,'ready');
+});
+test('startup hides collection until auth and cloud data are ready; saving does not hide collection',async()=>{
+  const h=await harness({authPending:true});
+  assert.equal(h.body.dataset.collectionState,'loading');
+  assert.equal(h.element('syncStatus').textContent,'');
+  const login=h.login();
+  assert.equal(h.body.dataset.collectionState,'loading');
+  assert.equal(h.element('accountDot').dataset.state,'loading');
+  assert.equal(h.element('syncStatus').textContent,'');
+  await login;
+  assert.equal(h.body.dataset.collectionState,'ready');
+  const saving=h.sync().commit({books:blank.books,wishes:[{name:'New wish'}]});
+  assert.equal(h.body.dataset.collectionState,'ready');
+  assert.equal(h.element('accountDot').dataset.state,'saving');
+  assert.equal(h.element('syncStatus').textContent,'');
+  assert.equal(await saving,true);
+  h.connect(false);
+  assert.equal(h.body.dataset.collectionState,'ready');
+  assert.match(h.element('syncStatus').textContent,/오프라인/);
+  h.logout();
+  assert.equal(h.body.dataset.collectionState,'ready');
+  assert.equal(h.element('syncStatus').textContent,'');
 });
 test('first login migrates the local collection including exact blank slots',async()=>{
   const h=await harness();

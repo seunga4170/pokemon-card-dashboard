@@ -9,8 +9,13 @@
   const menu=document.getElementById('accountMenu');
   const accountState=document.getElementById('accountState');
   const dot=document.getElementById('accountDot');
+  function setCollectionState(state) {
+    document.body.dataset.collectionState=state;
+    document.getElementById('collectionLoadingText').textContent=state==='error'?'바인더를 불러오지 못했어요.':'내 바인더를 불러오는 중…';
+  }
   const configured=['apiKey','authDomain','databaseURL','projectId','appId'].every(k=>typeof config?.[k]==='string' && config[k].trim());
   if(!configured) {
+    setCollectionState('ready');
     status.textContent='Firebase 연결 필요';
     return;
   }
@@ -41,15 +46,16 @@
     if(!session)return;
     clearTimeout(statusTimer);
     let message, state='pending';
-    if(session.saving)message='클라우드에 저장 중…';
+    if(session.saving){message='클라우드에 저장 중…';state='saving';}
     else if(session.failed){message='동기화 오류 · 새로고침 또는 로그아웃';state='error';}
-    else if(!session.ready)message='카드 기록 불러오는 중…';
+    else if(!session.ready){message='카드 기록 불러오는 중…';state='loading';}
     else if(!connected)message='오프라인 · 연결 후 저장 가능';
     else {message='클라우드 동기화 완료';state='ready';}
     accountState.textContent=message;
     accountState.hidden=false;
     dot.dataset.state=state;
-    status.textContent=state==='ready'?'':message;
+    dot.title=message;
+    status.textContent=state==='error'||state==='pending'?message:'';
     if(state==='ready') {
       statusTimer=setTimeout(()=>{
         accountState.textContent='';
@@ -70,6 +76,7 @@
     s.failed=true;
     s.ready=false;
     sync.busy=false;
+    if(document.body.dataset.collectionState==='loading')setCollectionState('error');
     lock(true);
     logout.disabled=false;
     refreshStatus();
@@ -116,6 +123,7 @@
     s.raw=s.latest=actual;
     s.ready=true;
     sync.busy=false;
+    setCollectionState('ready');
     lock(false);
     refreshStatus();
   }
@@ -135,6 +143,7 @@
       menu.hidden=account.hidden=logout.hidden=importButton.hidden=true;
       login.hidden=false;
       restoreLocalCollection();
+      setCollectionState('ready');
       status.textContent='';
       lock(false);
       return;
@@ -144,6 +153,7 @@
     menu.hidden=logout.hidden=account.hidden=false;
     account.textContent=user.email||user.displayName||'Google 계정';
     // Clear the previous user's view before requesting the new user's data.
+    setCollectionState('loading');
     showCollection({books:[],wishes:[]});
     const s=session={userRef:dbRef(database,'users/'+user.uid),ref:dbRef(database,'users/'+user.uid+'/collectionV2'),raw:null,latest:null,ready:false,failed:false,saving:false,initializing:false};
     lock(true);
@@ -247,7 +257,7 @@
   };
 
   lock(true);
-  status.textContent='Firebase 연결 중…';
+  setCollectionState('loading');
   (async()=>{
     try {
       const [appModule,authModule,dbModule]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-database.js'].map(file=>import(sdkRoot+file)));
@@ -259,10 +269,12 @@
       SDK.onValue(dbRef(database,'.info/connected'),snapshot=>{connected=snapshot.val()===true;refreshStatus()});
       SDK.onAuthStateChanged(auth,switchUser,error=>{
         console.error(error);
+        setCollectionState('error');
         status.textContent='계정 확인 실패 · 새로고침 필요';
       });
     } catch(error) {
       console.error('Firebase initialization:',error);
+      setCollectionState('error');
       status.textContent='Firebase 연결 실패 · 새로고침 필요';
       // Do not silently write to guest storage when an authenticated session may exist.
     }

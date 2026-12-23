@@ -3,7 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>포켓몬 카드 · 내 바인더</title>
-<link rel="stylesheet" href="style.css?v=account2">
+<link rel="stylesheet" href="style.css?v=account3">
+<body data-collection-state="loading">
 <header><div class="wrap header-layout">
   <a class="brand" href="#library" aria-label="포켓몬 카드 바인더 목록"><strong><i class="ball" aria-hidden="true"></i>포켓몬 카드</strong></a>
   <input id="findCard" type="search" aria-label="모든 바인더에서 보유 카드 검색" placeholder="보유 카드 검색" autocomplete="off">
@@ -22,6 +23,10 @@
   </div>
 </div></header>
 <p class="sync-message wrap" id="syncStatus" role="status" aria-live="polite"></p>
+<div id="collectionLoading" role="status" aria-live="polite">
+  <span class="collection-spinner" aria-hidden="true"></span>
+  <p id="collectionLoadingText">내 바인더를 불러오는 중…</p>
+</div>
 <main id="library" class="wrap">
 <div id="locations" hidden>
 <section><h2 id="matchCount" role="status"></h2><button id="clearFind">검색 지우기</button></section>
@@ -122,5 +127,6 @@
 <script src="scan.js?v=similar1"></script>
 <script src="firebase-config.js?v=cloud1"></script>
 <script src="collection-codec.js?v=delta1"></script>
-<script src="sync.js?v=delta2"></script>
+<script src="sync.js?v=delta3"></script>
+</body>
 </html>
