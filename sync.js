@@ -50,15 +50,10 @@
     importButton.hidden=!session.ready||!localExists();
     importButton.disabled=!connected||!session.ready||session.saving||session.failed;
   }
+  const codec=window.collectionCodec;
   function decode(raw) {
-    const data=JSON.parse(raw);
-    if(!validBooks(data?.books)||!Array.isArray(data?.wishes))throw Error('Invalid collection');
-    return data;
-  }
-  function encode(data) {
-    const raw=JSON.stringify(data);
-    if(raw.length>9000000 || new TextEncoder().encode(raw).length>9500000)throw Error('Collection too large');
-    return raw;
+    if(!raw||!Number.isSafeInteger(raw.revision)||raw.revision<0)throw Error('Invalid revision');
+    return codec.decode(raw.records);
   }
   function fail(s,error) {
     if(session!==s)return;
@@ -71,8 +66,9 @@
     refreshStatus();
   }
   function applyRemote(s,raw) {
-    if(session!==s||s.failed||s.raw===raw)return;
+    if(session!==s||s.failed)return;
     if(raw===null)throw Error('Cloud collection disappeared');
+    if(s.raw&&raw.revision<=s.raw.revision)return;
     const data=decode(raw);
     s.raw=raw;
     showCollection(data);
@@ -83,19 +79,30 @@
   }
   async function initializeCollection(s,raw) {
     if(raw===null) {
-      let data={books:[],wishes:[]};
-      if(localExists() && confirm('이 계정에 저장된 기록이 없어요. 이 기기의 바인더와 위시리스트를 가져올까요? 원본은 유지됩니다.')) {
-        data=readLocalCollection();
-      }
-      const initial=encode(data);
-      const result=await SDK.runTransaction(s.ref,current=>current===null?initial:undefined,{applyLocally:false});
+      // One-time atomic migration at the account root: preserve the legacy string byte-for-byte,
+      // read its latest value on transaction retries, and never overwrite another device's V2.
+      const existing=(await SDK.get(s.userRef)).val();
       if(session!==s)return;
-      raw=result.snapshot.val();
+      if(existing?.collectionV2)raw=existing.collectionV2;
+      else {
+        let guest={books:[],wishes:[]};
+        if(existing?.collection==null&&localExists()&&confirm('이 계정에 저장된 기록이 없어요. 이 기기의 바인더와 위시리스트를 가져올까요? 원본은 유지됩니다.'))guest=readLocalCollection();
+        const result=await SDK.runTransaction(s.userRef,current=>{
+          if(current?.collectionV2)return undefined;
+          // The initial callback can see null before its cache has loaded. The server
+          // retries using the authoritative value if the transaction hash differs.
+          const base=current??existing;
+          const data=base?.collection==null?guest:JSON.parse(base.collection);
+          return {...base,collectionV2:{revision:0,records:codec.encode(data)}};
+        },{applyLocally:false});
+        raw=result.snapshot.val()?.collectionV2??(await SDK.get(s.ref)).val();
+      }
+      if(session!==s)return;
       if(raw===null)throw Error('Initialization failed');
     }
     if(session!==s)return;
     // The first subscription stays active, including during initialization.
-    const actual=s.latest===null?raw:s.latest;
+    const actual=s.latest&&s.latest.revision>raw.revision?s.latest:raw;
     showCollection(decode(actual));
     s.raw=s.latest=actual;
     s.ready=true;
@@ -126,7 +133,7 @@
     account.textContent=user.email||user.displayName||'Google 계정';
     // Clear the previous user's view before requesting the new user's data.
     showCollection({books:[],wishes:[]});
-    const s=session={ref:dbRef(database,'users/'+user.uid+'/collection'),raw:null,latest:null,ready:false,failed:false,saving:false,initializing:false};
+    const s=session={userRef:dbRef(database,'users/'+user.uid),ref:dbRef(database,'users/'+user.uid+'/collectionV2'),raw:null,latest:null,ready:false,failed:false,saving:false,initializing:false};
     lock(true);
     refreshStatus();
     s.unsubscribe=SDK.onValue(s.ref,snapshot=>{
@@ -139,37 +146,39 @@
     },error=>fail(s,error));
   }
 
-  // Use compare-and-set transactions so a stale tab/device cannot overwrite newer data.
-  // The string keeps null slots, empty arrays and the exact number of blank pages intact.
+  // Atomically write only changed records with a revision checked by database rules.
+  // A stale device's whole patch is rejected; no card or page can be partly overwritten.
   sync.commit=async data=>{
     const s=session;
     if(!s?.ready||s.failed||s.saving||!connected) {
       alert('아직 동기화할 수 없어요. 인터넷 연결과 저장 상태를 확인한 후 다시 시도해 주세요.');
       return false;
     }
-    let next;
-    try {next=encode(data)} catch {alert('저장 용량을 초과했어요. 표지 사진이나 바인더 수를 줄여 주세요.');return false}
     const expected=s.raw;
-    if(next===expected)return true;
+    let records, patch;
+    try {records=codec.encode(data);patch=codec.diff(expected.records,records)} catch {alert('저장할 수 없는 기록이 있어요. 표지 사진이나 바인더 수를 확인해 주세요.');return false}
+    if(!Object.keys(patch).length)return true;
+    const next={revision:expected.revision+1,records};
+    patch.revision=next.revision;
     s.saving=sync.busy=true;
     lock(true);
     refreshStatus();
     try {
-      const result=await SDK.runTransaction(s.ref,current=>current===expected?next:undefined,{applyLocally:false});
+      await SDK.update(s.ref,patch);
       if(session!==s||s.failed)return false;
-      if(!result.committed) {
-        // The transaction's snapshot may be cached; the live listener remains authoritative.
-        if(s.latest===expected)s.latest=result.snapshot.val();
-        alert('다른 기기에서 기록이 바뀌었어요. 최신 기록을 불러올게요. 변경 사항을 다시 적용해 주세요.');
-        return false;
-      }
       s.raw=next;
-      if(s.latest===expected)s.latest=next;
+      if(!s.latest||s.latest.revision<=expected.revision)s.latest=next;
       return true;
     } catch(error) {
       if(session===s) {
         console.error('Firebase save:',error);
-        alert('클라우드 저장에 실패했어요. 기존 기록은 유지됩니다. 연결 상태를 확인하고 다시 시도해 주세요.');
+        try {
+          const latest=(await SDK.get(s.ref)).val();
+          if(session!==s)return false;
+          s.latest=latest;
+          if(latest&&latest.revision>expected.revision)alert('다른 기기에서 기록이 바뀌었어요. 최신 기록을 불러올게요. 변경 사항을 다시 적용해 주세요.');
+          else alert('클라우드 저장에 실패했어요. 기존 기록은 유지됩니다. 연결 상태를 확인하고 다시 시도해 주세요.');
+        } catch(refreshError){fail(s,refreshError);alert('최신 기록을 확인하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.');}
       }
       return false;
     } finally {

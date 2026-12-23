@@ -4,26 +4,44 @@ const vm=require('node:vm');
 const {test}=require('node:test');
 
 const source=readFileSync('sync.js','utf8').replace('import(sdkRoot+file)','loadSDK(file)');
+const codecSource=readFileSync('collection-codec.js','utf8');
 const blank={books:[{id:'local',name:'My binder',capacity:4,slots:[null,{name:'Card',qty:1},null,null]}],wishes:[]};
 const tick=()=>new Promise(resolve=>setTimeout(resolve,5));
 
 async function harness({configured=true,initial=null,guest=blank}={}) {
-  let raw=initial, userCallback, connectionCallback, remoteCallback, view, alerts=[];
+  let raw=initial===null?null:{collection:initial}, userCallback, connectionCallback, remoteCallback, view, alerts=[], patches=[], transactions=0;
+  const snapshot=value=>({val:()=>value==null?null:structuredClone(value)});
+  const current=path=>path.endsWith('/collectionV2')?raw?.collectionV2??null:raw;
+  const publish=()=>remoteCallback?.(snapshot(raw?.collectionV2??null));
   const elements=new Map();
   const element=id=>{if(!elements.has(id))elements.set(id,{dataset:{}});return elements.get(id);};
   const sdk={initializeApp:()=>({}),getAuth:()=>({}),getDatabase:()=>({}),ref:(_,path)=>path,
     onAuthStateChanged:(_,callback)=>{userCallback=callback;callback(null);},
     onValue:(path,callback)=>{
       if(path==='.info/connected'){connectionCallback=callback;callback({val:()=>true});}
-      else {remoteCallback=callback;callback({val:()=>raw});}
+      else {remoteCallback=callback;callback(snapshot(current(path)));}
       return ()=>{};
     },
     runTransaction:async(path,update)=>{
-      const next=update(raw);
-      if(next===undefined)return {committed:false,snapshot:{val:()=>raw}};
+      transactions++;
+      const next=update(current(path));
+      if(next===undefined)return {committed:false,snapshot:snapshot(current(path))};
       raw=next;
-      remoteCallback({val:()=>raw});
-      return {committed:true,snapshot:{val:()=>raw}};
+      publish();
+      return {committed:true,snapshot:snapshot(current(path))};
+    },
+    get:async path=>snapshot(current(path)),
+    update:async(path,patch)=>{
+      patches.push(structuredClone(patch));
+      if(patch.revision!==raw.collectionV2.revision+1)throw Error('permission_denied');
+      const next=structuredClone(raw.collectionV2);
+      for(const [key,value] of Object.entries(patch)){
+        if(key==='revision')next.revision=value;
+        else if(value===null)delete next.records[key.slice(8)];
+        else next.records[key.slice(8)]=value;
+      }
+      raw.collectionV2=next;
+      publish();
     },
     GoogleAuthProvider:class {},signInWithPopup:async()=>{},signOut:async()=>userCallback(null)
   };
@@ -33,11 +51,13 @@ async function harness({configured=true,initial=null,guest=blank}={}) {
     showCollection:data=>{view=data;},restoreLocalCollection:()=>{view=guest;},navigate(){},notice(){},confirm:()=>true,alert:message=>alerts.push(message),
   };
   vm.createContext(context);
+  vm.runInContext(codecSource,context);
   vm.runInContext(source,context);
   await tick();
-  return {sync:()=>context.window.cloudSync,view:()=>JSON.parse(JSON.stringify(view)),raw:()=>raw,alerts,element,
+  const codec=context.window.collectionCodec;
+  return {sync:()=>context.window.cloudSync,view:()=>JSON.parse(JSON.stringify(view)),raw:()=>raw,alerts,element,patches,codec,transactions:()=>transactions,
     login:async()=>{userCallback({uid:'test',email:'test@example.com'});await tick();},logout:()=>userCallback(null),
-    remote:(data,notify=true)=>{raw=JSON.stringify(data);if(notify)remoteCallback({val:()=>raw});},
+    remote:(data,notify=true)=>{raw.collectionV2={revision:raw.collectionV2.revision+1,records:codec.encode(data)};if(notify)publish();},
     connect:value=>connectionCallback({val:()=>value})};
 }
 
@@ -53,21 +73,26 @@ test('first login migrates the local collection including exact blank slots',asy
   assert.equal(h.element('syncStatus').textContent,'');
   assert.equal(h.element('accountState').textContent,'클라우드 동기화 완료');
   assert.equal(h.element('accountMenu').hidden,false);
-  assert.deepEqual(JSON.parse(h.raw()),blank);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.codec.decode(h.raw().collectionV2.records))),blank);
   assert.deepEqual(h.view(),blank);
   const next={books:blank.books,wishes:[{name:'Wish',path:'/card'}]};
   assert.equal(await h.sync().commit(next),true);
-  assert.deepEqual(JSON.parse(h.raw()),next);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.codec.decode(h.raw().collectionV2.records))),next);
+  assert.deepEqual(Object.keys(h.patches[0]).sort(),['records/manifest','records/w0','revision']);
   h.logout();
   assert.equal(h.sync().active,false);
   assert.equal(h.element('accountMenu').hidden,true);
   assert.deepEqual(h.view(),blank);
+  await h.login();
+  assert.equal(h.transactions(),1);
+  assert.deepEqual(h.view(),next);
 });
 test('existing cloud record takes precedence, remote changes update the view',async()=>{
   const existing={books:[],wishes:[{name:'Cloud'}]};
   const h=await harness({initial:JSON.stringify(existing)});
   await h.login();
   assert.deepEqual(h.view(),existing);
+  assert.equal(h.raw().collection,JSON.stringify(existing));
   h.remote(blank);
   assert.deepEqual(h.view(),blank);
 });
@@ -78,9 +103,45 @@ test('a stale device cannot overwrite a newer cloud record; offline cannot save'
   h.remote(remote,false);
   assert.equal(await h.sync().commit({books:[],wishes:[]}),false);
   await tick();
-  assert.deepEqual(JSON.parse(h.raw()),remote);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.codec.decode(h.raw().collectionV2.records))),remote);
   assert.deepEqual(h.view(),remote);
   h.connect(false);
   assert.equal(await h.sync().commit(blank),false);
-  assert.deepEqual(JSON.parse(h.raw()),remote);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.codec.decode(h.raw().collectionV2.records))),remote);
+});
+
+test('card change sends only one slot and revision, not cover or unrelated binder',async()=>{
+  const existing=structuredClone(blank);
+  existing.books[0].photo={src:'data:image/webp;base64,'+'a'.repeat(30000),ratio:1,x:50,y:50,zoom:100};
+  existing.books.push({id:'other',name:'Other',capacity:4,slots:[null,null,null,null]});
+  const h=await harness({initial:JSON.stringify(existing)});
+  await h.login();
+  const next=structuredClone(existing);
+  next.books[0].slots[1].qty=2;
+  assert.equal(await h.sync().commit(next),true);
+  assert.deepEqual(Object.keys(h.patches[0]).sort(),['records/b6c6f63616c_1','revision']);
+  assert.ok(JSON.stringify(h.patches[0]).length<200);
+  assert.equal(h.raw().collection,JSON.stringify(existing));
+  assert.deepEqual(JSON.parse(JSON.stringify(h.codec.decode(h.raw().collectionV2.records))),next);
+});
+
+test('deleting card and adding blank page preserves slot positions and layout',async()=>{
+  const h=await harness();await h.login();
+  const next=structuredClone(blank);
+  next.books[0].slots=[null,null,null,null,null,null,null,null];
+  assert.equal(await h.sync().commit(next),true);
+  assert.equal(h.patches[0]['records/b6c6f63616c_1'],null);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.codec.decode(h.raw().collectionV2.records))),next);
+});
+
+test('moving cards between binders is one atomic patch',async()=>{
+  const initial=structuredClone(blank);
+  initial.books.push({id:'other',name:'Other',capacity:4,slots:[null,null,null,null]});
+  const h=await harness({initial:JSON.stringify(initial)});await h.login();
+  const next=structuredClone(initial);
+  next.books[1].slots[3]=next.books[0].slots[1];next.books[0].slots[1]=null;
+  assert.equal(await h.sync().commit(next),true);
+  assert.equal(h.patches.length,1);
+  assert.deepEqual(Object.keys(h.patches[0]).sort(),['records/b6c6f63616c_1','records/b6f74686572_3','revision']);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.codec.decode(h.raw().collectionV2.records))),next);
 });

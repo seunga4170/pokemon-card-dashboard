@@ -4,11 +4,29 @@
     ".write": false,
     "users": {
       "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.child('collectionV2').exists() && newData.child('collectionV2').child('revision').val() === 0 && newData.child('collection').val() === data.child('collection').val()",
         "collection": {
           ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && !root.child('users').child($uid).child('collectionV2').exists()",
           ".validate": "newData.isString() && newData.val().length <= 9000000"
-        }
+        },
+        "collectionV2": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && data.exists() && newData.exists() && newData.child('revision').val() === data.child('revision').val() + 1",
+          ".validate": "newData.hasChildren(['revision','records'])",
+          "revision": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "records": {
+            ".validate": "newData.hasChild('manifest')",
+            "$record": {
+              ".validate": "newData.isString() && newData.val().length <= 9000000"
+            }
+          },
+          "$other": {".validate": false}
+        },
+        "$other": {".validate": false}
       }
     }
   }
