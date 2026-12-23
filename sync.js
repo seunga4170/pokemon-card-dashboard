@@ -6,9 +6,12 @@
   const login=document.getElementById('syncLogin');
   const logout=document.getElementById('syncLogout');
   const importButton=document.getElementById('syncImport');
+  const menu=document.getElementById('accountMenu');
+  const accountState=document.getElementById('accountState');
+  const dot=document.getElementById('accountDot');
   const configured=['apiKey','authDomain','databaseURL','projectId','appId'].every(k=>typeof config?.[k]==='string' && config[k].trim());
   if(!configured) {
-    status.textContent='이 기기에 저장 중 · Firebase 연결 필요';
+    status.textContent='Firebase 연결 필요';
     return;
   }
 
@@ -21,22 +24,29 @@
     try {return [key,wishKey,'pokemon-binder-v3','pokemon-binder-v2','pokemon-evolution-dashboard-v1'].some(k=>localStorage.getItem(k)!==null)} catch {return false}
   }
   function lock(value) {
-    document.querySelectorAll('main,header,dialog').forEach(el=>el.inert=value);
+    // Keep the account menu accessible during loading/errors so logout is still available.
+    document.querySelectorAll('main,dialog,header .brand,header #findCard,header .yellow').forEach(el=>el.inert=value);
     login.disabled=value||signing||!authReady;
     logout.disabled=value&&!!session?.saving;
     importButton.disabled=value;
   }
   document.addEventListener('cancel',event=>{if(sync.busy)event.preventDefault()},true);
+  document.addEventListener('click',event=>{if(menu.open&&!menu.contains(event.target))menu.open=false});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary')?.focus()}});
   window.addEventListener('beforeunload',event=>{
     if(sync.busy){event.preventDefault();event.returnValue='';}
   });
   function refreshStatus() {
     if(!session)return;
-    if(session.saving)status.textContent='클라우드에 저장 중…';
-    else if(session.failed)status.textContent='동기화 오류 · 새로고침 또는 로그아웃';
-    else if(!session.ready)status.textContent='카드 기록 불러오는 중…';
-    else if(!connected)status.textContent='오프라인 · 연결 후 저장 가능';
-    else status.textContent='클라우드 동기화 완료';
+    let message, state='pending';
+    if(session.saving)message='클라우드에 저장 중…';
+    else if(session.failed){message='동기화 오류 · 새로고침 또는 로그아웃';state='error';}
+    else if(!session.ready)message='카드 기록 불러오는 중…';
+    else if(!connected)message='오프라인 · 연결 후 저장 가능';
+    else {message='클라우드 동기화 완료';state='ready';}
+    accountState.textContent=message;
+    dot.dataset.state=state;
+    status.textContent=state==='ready'?'':message;
     importButton.hidden=!session.ready||!localExists();
     importButton.disabled=!connected||!session.ready||session.saving||session.failed;
   }
@@ -100,18 +110,19 @@
     authReady=true;
     signing=false;
     sync.busy=false;
+    menu.open=false;
     if(!user) {
       sync.active=false;
-      account.hidden=logout.hidden=importButton.hidden=true;
+      menu.hidden=account.hidden=logout.hidden=importButton.hidden=true;
       login.hidden=false;
       restoreLocalCollection();
-      status.textContent='이 기기에 저장 중';
+      status.textContent='';
       lock(false);
       return;
     }
     sync.active=true;
     login.hidden=true;
-    logout.hidden=account.hidden=false;
+    menu.hidden=logout.hidden=account.hidden=false;
     account.textContent=user.email||user.displayName||'Google 계정';
     // Clear the previous user's view before requesting the new user's data.
     showCollection({books:[],wishes:[]});

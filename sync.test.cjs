@@ -10,7 +10,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,5));
 async function harness({configured=true,initial=null,guest=blank}={}) {
   let raw=initial, userCallback, connectionCallback, remoteCallback, view, alerts=[];
   const elements=new Map();
-  const element=id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id);};
+  const element=id=>{if(!elements.has(id))elements.set(id,{dataset:{}});return elements.get(id);};
   const sdk={initializeApp:()=>({}),getAuth:()=>({}),getDatabase:()=>({}),ref:(_,path)=>path,
     onAuthStateChanged:(_,callback)=>{userCallback=callback;callback(null);},
     onValue:(path,callback)=>{
@@ -48,7 +48,11 @@ test('unconfigured Firebase leaves local storage mode active',async()=>{
 });
 test('first login migrates the local collection including exact blank slots',async()=>{
   const h=await harness();
+  assert.equal(h.element('syncStatus').textContent,'');
   await h.login();
+  assert.equal(h.element('syncStatus').textContent,'');
+  assert.equal(h.element('accountState').textContent,'클라우드 동기화 완료');
+  assert.equal(h.element('accountMenu').hidden,false);
   assert.deepEqual(JSON.parse(h.raw()),blank);
   assert.deepEqual(h.view(),blank);
   const next={books:blank.books,wishes:[{name:'Wish',path:'/card'}]};
@@ -56,6 +60,7 @@ test('first login migrates the local collection including exact blank slots',asy
   assert.deepEqual(JSON.parse(h.raw()),next);
   h.logout();
   assert.equal(h.sync().active,false);
+  assert.equal(h.element('accountMenu').hidden,true);
   assert.deepEqual(h.view(),blank);
 });
 test('existing cloud record takes precedence, remote changes update the view',async()=>{

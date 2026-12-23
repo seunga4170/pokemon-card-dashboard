@@ -92,12 +92,27 @@ main section{margin:20px 0 14px}
   #results{max-height:32dvh}
 }
 [hidden]{display:none!important}
-.sync-bar{max-width:600px;display:flex;justify-content:space-between;align-items:center;gap:8px 12px;padding:12px 0 0;flex-wrap:wrap}
-.sync-info{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13px;color:#59667a;overflow-wrap:anywhere}
-.sync-info #syncAccount{font-size:12px;color:#303e50}
-.sync-actions{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto;justify-content:flex-end}
-.sync-actions button{border-radius:12px;padding:7px 11px;font-size:12px;white-space:nowrap}
-#syncLogin:enabled{border-color:#b9cbea;color:#1855a0}
+.header-layout{gap:14px}
+.header-layout .brand{flex-shrink:0}
+.header-layout .yellow{white-space:nowrap;flex-shrink:0}
+header .account-controls{height:auto;display:flex;gap:0;flex-shrink:0;margin-left:2px;position:relative}
+.account-button{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:1px solid #d9e1ea;border-radius:999px;padding:10px 15px;font-size:13px;font-weight:700;color:#354359;white-space:nowrap;cursor:pointer;list-style:none;min-height:40px}
+.account-button::-webkit-details-marker{display:none}
+.account-button:hover,.account-button:focus-visible{border-color:#a6b5c9;background:#f7f9fc;transform:none}
+#accountMenu{position:relative}
+#accountDot{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex-shrink:0}
+#accountDot[data-state="ready"]{background:#24a47a}
+#accountDot[data-state="error"]{background:#da343c}
+.account-chevron{width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin-top:-3px}
+#accountMenu[open] .account-chevron{transform:rotate(225deg);margin-top:3px}
+header .account-panel{position:absolute;right:0;top:calc(100% + 10px);width: min(260px,85vw);height:auto;display:grid;gap:8px;align-items:stretch;padding:14px;background:#fff;border:1px solid #e1e7ee;border-radius:18px;box-shadow:0 10px 32px #1c29351a;z-index:20}
+#syncAccount{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+#accountState{font-size:12px;color:#627085;padding-bottom:8px;border-bottom:1px solid #edf0f4}
+.account-panel button{font-size:13px;text-align:left;padding:10px 12px;border:0;border-radius:10px;background:#f5f7fa}
+.account-panel button:hover:enabled{transform:none;background:#eaf0f6}
+#syncLogout{color:#b12530;background:#fff3f4}
+.sync-message{max-width:960px;margin:10px auto 0;background:#fff4dd;color:#7a551c;padding:9px 14px;border-radius:12px;font-size:13px}
+.sync-message:empty{display:none}
 #library{max-width:960px}
 #library section{margin:34px 0 24px}
 #shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 26px}
@@ -158,9 +173,12 @@ footer,p{line-height:1.6}
 .slot.located{outline:4px solid #1855a0;outline-offset:1px}
 .slot.located:after{content:"검색 위치";position:absolute;left:0;top:0;background:#ffde00;color:#222c3a;padding:4px 7px;border-bottom-right-radius:10px;font-size:12px}
 @media(max-width:680px){
-  header div:has(#findCard:not([hidden])){flex-wrap:wrap;height:auto;padding:12px 0}
-  header div:has(#findCard:not([hidden])) .brand{flex-basis:100%}
-  #findCard{flex:1;padding:9px 14px}
+  header .header-layout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 9px;height:auto;padding:12px 0 13px}
+  .header-layout .brand{grid-row:1;grid-column:1}
+  header .account-controls{grid-row:1;grid-column:2;justify-self:end}
+  #findCard{grid-row:2;grid-column:1;width:100%;padding:9px 12px;margin:0;font-size:14px}
+  .header-layout .yellow{grid-row:2;grid-column:2;justify-self:end}
+  .account-button{padding:8px 12px;font-size:12px;min-height:36px}
   #matchCount{font-size:16px}
   #library #locations section{margin:18px 0 12px}
 }

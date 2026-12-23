@@ -3,12 +3,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>포켓몬 카드 · 내 바인더</title>
-<link rel="stylesheet" href="style.css?v=cloud1">
-<header><div class="wrap"><a class="brand" href="#library" aria-label="포켓몬 카드 바인더 목록"><strong><i class="ball" aria-hidden="true"></i>포켓몬 카드</strong></a><input id="findCard" type="search" aria-label="모든 바인더에서 보유 카드 검색" placeholder="보유 카드 검색" autocomplete="off"><button class="yellow" id="create">＋ 바인더 추가</button><button hidden class="yellow" id="open">＋ 카드 등록</button></div></header>
-<aside class="sync-bar wrap" aria-label="계정 및 동기화">
-  <div class="sync-info"><span id="syncStatus" role="status" aria-live="polite">이 기기에 저장 중</span><span id="syncAccount" hidden></span></div>
-  <div class="sync-actions"><button id="syncImport" hidden>기기 기록 가져오기</button><button id="syncLogin" disabled>Google 로그인</button><button id="syncLogout" hidden>로그아웃</button></div>
-</aside>
+<link rel="stylesheet" href="style.css?v=account2">
+<header><div class="wrap header-layout">
+  <a class="brand" href="#library" aria-label="포켓몬 카드 바인더 목록"><strong><i class="ball" aria-hidden="true"></i>포켓몬 카드</strong></a>
+  <input id="findCard" type="search" aria-label="모든 바인더에서 보유 카드 검색" placeholder="보유 카드 검색" autocomplete="off">
+  <button class="yellow" id="create">＋ 바인더 추가</button><button hidden class="yellow" id="open">＋ 카드 등록</button>
+  <div class="account-controls" aria-label="계정">
+    <button id="syncLogin" class="account-button" disabled>Google 로그인</button>
+    <details id="accountMenu" hidden>
+      <summary class="account-button"><span id="accountDot" aria-hidden="true"></span>내 계정 <span class="account-chevron" aria-hidden="true"></span></summary>
+      <div class="account-panel">
+        <span id="syncAccount" hidden></span>
+        <span id="accountState" role="status"></span>
+        <button id="syncImport" hidden>기기 기록 가져오기</button>
+        <button id="syncLogout" hidden>로그아웃</button>
+      </div>
+    </details>
+  </div>
+</div></header>
+<p class="sync-message wrap" id="syncStatus" role="status" aria-live="polite"></p>
 <main id="library" class="wrap">
 <div id="locations" hidden>
 <section><h2 id="matchCount" role="status"></h2><button id="clearFind">검색 지우기</button></section>
@@ -108,5 +121,5 @@
 <script src="app.js?v=cloud1"></script>
 <script src="scan.js?v=similar1"></script>
 <script src="firebase-config.js?v=cloud1"></script>
-<script src="sync.js?v=cloud1"></script>
+<script src="sync.js?v=account2"></script>
 </html>
