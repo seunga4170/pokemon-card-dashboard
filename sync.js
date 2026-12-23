@@ -17,6 +17,7 @@
 
   const sync=window.cloudSync={active:true,busy:false,commit:async()=>false};
   let session=null, connected=false, authReady=false, signing=false;
+  let statusTimer;
   let SDK, auth, database, dbRef;
   const sdkRoot='https://www.gstatic.com/firebasejs/13.5.1/';
 
@@ -38,6 +39,7 @@
   });
   function refreshStatus() {
     if(!session)return;
+    clearTimeout(statusTimer);
     let message, state='pending';
     if(session.saving)message='클라우드에 저장 중…';
     else if(session.failed){message='동기화 오류 · 새로고침 또는 로그아웃';state='error';}
@@ -45,8 +47,15 @@
     else if(!connected)message='오프라인 · 연결 후 저장 가능';
     else {message='클라우드 동기화 완료';state='ready';}
     accountState.textContent=message;
+    accountState.hidden=false;
     dot.dataset.state=state;
     status.textContent=state==='ready'?'':message;
+    if(state==='ready') {
+      statusTimer=setTimeout(()=>{
+        accountState.textContent='';
+        accountState.hidden=true;
+      },2000);
+    }
     importButton.hidden=!session.ready||!localExists();
     importButton.disabled=!connected||!session.ready||session.saving||session.failed;
   }
@@ -113,6 +122,9 @@
 
   function switchUser(user) {
     session?.unsubscribe?.();
+    clearTimeout(statusTimer);
+    accountState.textContent='';
+    accountState.hidden=true;
     session=null;
     authReady=true;
     signing=false;

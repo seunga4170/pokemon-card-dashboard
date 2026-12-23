@@ -46,7 +46,7 @@ async function harness({configured=true,initial=null,guest=blank}={}) {
     GoogleAuthProvider:class {},signInWithPopup:async()=>{},signOut:async()=>userCallback(null)
   };
   const context={window:{firebaseConfig:configured?{apiKey:'test',authDomain:'test',databaseURL:'test',projectId:'test',appId:'test'}:{},addEventListener(){}},document:{getElementById:element,querySelectorAll:()=>[],addEventListener(){}},
-    console,TextEncoder,setTimeout,key:'books',wishKey:'wishes',localStorage:{getItem:k=>k==='books'&&guest?JSON.stringify(guest.books):null},
+    console,TextEncoder,setTimeout,clearTimeout,key:'books',wishKey:'wishes',localStorage:{getItem:k=>k==='books'&&guest?JSON.stringify(guest.books):null},
     loadSDK:async()=>sdk,validBooks:Array.isArray,readLocalCollection:()=>structuredClone(guest),
     showCollection:data=>{view=data;},restoreLocalCollection:()=>{view=guest;},navigate(){},notice(){},confirm:()=>true,alert:message=>alerts.push(message),
   };
@@ -86,6 +86,29 @@ test('first login migrates the local collection including exact blank slots',asy
   await h.login();
   assert.equal(h.transactions(),1);
   assert.deepEqual(h.view(),next);
+});
+test('completed sync status hides after two seconds and leaves the ready indicator',async()=>{
+  const h=await harness();
+  await h.login();
+  const state=h.element('accountState');
+  const dot=h.element('accountDot');
+  assert.equal(state.hidden,false);
+  assert.equal(dot.dataset.state,'ready');
+  await new Promise(resolve=>setTimeout(resolve,2050));
+  assert.equal(state.hidden,true);
+  assert.equal(state.textContent,'');
+  assert.equal(dot.dataset.state,'ready');
+  h.connect(false);
+  assert.equal(state.hidden,false);
+  assert.equal(dot.dataset.state,'pending');
+  h.connect(true);
+  assert.equal(state.hidden,false);
+  h.connect(false);
+  await new Promise(resolve=>setTimeout(resolve,2050));
+  assert.equal(state.hidden,false);
+  assert.notEqual(state.textContent,'');
+  h.logout();
+  assert.equal(state.hidden,true);
 });
 test('existing cloud record takes precedence, remote changes update the view',async()=>{
   const existing={books:[],wishes:[{name:'Cloud'}]};
