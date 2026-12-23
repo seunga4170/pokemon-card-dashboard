@@ -7,6 +7,7 @@ from update_cards import ROOT, as_card, image_path, read_catalog, validate_index
 class CardUpdateTests(unittest.TestCase):
     def test_official_image_url(self):
         self.assertEqual(image_path('/public-assets/home/data/cards.image_www/data/wmimages/S/S6/S6K_074.webp?w=400&v=1798006335'), 'S/S6/S6K_074')
+        self.assertEqual(image_path('/public-assets/home/data/cards.image_www/data/wmimages/MEGA/MG/MG_001.jpeg'), 'MEGA/MG/MG_001')
         with self.assertRaises(ValueError):
             image_path('https://example.org/public-assets/home/data/cards.image_www/data/wmimages/S/S6/S6K_074.webp')
         with self.assertRaises(ValueError):
@@ -17,6 +18,7 @@ class CardUpdateTests(unittest.TestCase):
             'name': '제라오라V', 'rarity': 'SR', 'number': 'S6K 074', 'path': 'S/S6/S6K_074'
         })
         self.assertEqual(as_card('SV/SV8a/SV8a_002_m', '리피아', '002/187', '')['rarity'], '미러')
+        self.assertEqual(as_card('MEGA/MG/MG_001', '카드', '001/010', '', 'jpeg')['imageExt'], 'jpeg')
         with self.assertRaises(ValueError):
             as_card('S/S6/S6K_074', '제라오라 V', '075/070', 'SR')
 

@@ -31,13 +31,13 @@ def image_path(url):
     path = unquote(parsed.path)
     if not path.startswith(IMAGE_ROOT):
         raise ValueError('Unexpected image directory')
-    match = re.fullmatch(r'([A-Za-z0-9_-]+/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+)\.webp', path[len(IMAGE_ROOT):])
+    match = re.fullmatch(r'([A-Za-z0-9_-]+/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+)\.(?:webp|png|jpeg|jpg)', path[len(IMAGE_ROOT):], re.IGNORECASE)
     if not match:
         raise ValueError(f'Unexpected image path: {path}')
     return match[1]
 
 
-def as_card(path, title, printed, rarity):
+def as_card(path, title, printed, rarity, extension='webp'):
     stem = path.rsplit('/', 1)[-1]
     match = re.fullmatch(r'([A-Za-z0-9-]+)_(\d+)(.*)', stem)
     if not match or not title.strip() or not printed.strip():
@@ -52,7 +52,12 @@ def as_card(path, title, printed, rarity):
         rarity = '미러'
     if len(name) > 100 or len(rarity) > 24:
         raise ValueError(f'Unexpected metadata: {path}')
-    return {'name': name, 'rarity': rarity, 'number': f'{code} {number}', 'path': path}
+    card = {'name': name, 'rarity': rarity, 'number': f'{code} {number}', 'path': path}
+    if extension not in ('webp', 'png', 'jpeg', 'jpg'):
+        raise ValueError(f'Unexpected image extension: {extension}')
+    if extension != 'webp':
+        card['imageExt'] = extension
+    return card
 
 
 def validate_index(catalog, paths, vectors, center):
@@ -171,7 +176,8 @@ def collect(known, policy):
             printed = page.locator('.p_num').inner_text(timeout=15_000)
             rarity_field = page.locator('.p_num #no_wrap_by_admin')
             rarity = rarity_field.inner_text() if rarity_field.count() else ''
-            result.append(as_card(path, title, printed, rarity))
+            extension = urlsplit(image).path.rsplit('.', 1)[-1].lower()
+            result.append(as_card(path, title, printed, rarity, extension))
         browser.close()
         return result
 
@@ -184,7 +190,7 @@ def encode_new(cards, center, policy):
     output = bytearray()
     delay = max(2, policy.crawl_delay(AGENT) or 0)
     for card in cards:
-        url = BASE + IMAGE_ROOT + card['path'] + '.webp?w=400'
+        url = BASE + IMAGE_ROOT + card['path'] + '.' + card.get('imageExt', 'webp') + '?w=400'
         allowed(policy, url)
         time.sleep(delay)
         data, mime = fetch(url)

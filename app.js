@@ -108,11 +108,16 @@ function image(card) {
   img.alt = card.name + ' ' + card.number;
   img.loading = 'lazy';
   img.referrerPolicy = 'no-referrer';
+  const extensions = ['webp','png','jpeg','jpg'];
+  const order = [...new Set([...(extensions.includes(card.imageExt) ? [card.imageExt] : []), ...extensions])];
+  const base = 'https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/' + card.path;
+  let index=0;
+  const load=()=>{img.src=base+'.'+order[index]+'?w=400';};
   img.onerror = () => {
-    img.onerror=()=>img.replaceWith(document.createTextNode(img.alt+' · 이미지 로드 실패'));
-    img.src=img.src.replace('.webp?', '.png?');
+    if(++index<order.length) load();
+    else {img.onerror=null;img.replaceWith(document.createTextNode(img.alt+' · 이미지 로드 실패'));}
   };
-  img.src = 'https://pokemoncard.co.kr/public-assets/home/data/cards.image_www/data/wmimages/' + card.path + '.webp?w=400';
+  load();
   return img;
 }
 const normalize = s => s.toLowerCase().replace(/\s/g,'');
