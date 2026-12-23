@@ -15,8 +15,9 @@ BASE = 'https://pokemoncard.co.kr'
 LIST = BASE + '/cards?search_params=all'
 IMAGE_ROOT = '/public-assets/home/data/cards.image_www/data/wmimages/'
 AGENT = 'PokemonCardDashboard/1.0'
-MAX_PAGES = 30
-MAX_NEW = 350
+MAX_PAGES = 40
+MIN_SCAN_PAGES = 16
+MAX_NEW = 50
 
 
 def read_catalog(root=ROOT):
@@ -103,7 +104,7 @@ def discover(page, known, delay=2):
     rows = page.locator('#card_wrap .card a')
     rows.first.wait_for(timeout=30_000)
     seen, fresh, overlap, anchor, full_known = {}, {}, 0, False, 0
-    for _ in range(MAX_PAGES):
+    for page_number in range(1, MAX_PAGES + 1):
         entries = rows.evaluate_all("""nodes => nodes.map(a => ({url:a.href, image:a.querySelector('img')?.src}))""")
         batch = []
         for entry in entries:
@@ -127,20 +128,20 @@ def discover(page, known, delay=2):
         if not batch:
             raise ValueError('Pagination did not advance')
         full_known = full_known + 1 if all(p in known for p in batch) else 0
-        if len(fresh) > MAX_NEW:
-            raise ValueError('Too many unknown cards; inspect listing before importing')
-        if anchor and overlap >= 20 and full_known >= 2:
-            return fresh
+        print(f'Page {page_number}: {len(seen)} listed, {overlap} known, {len(fresh)} unknown, recent overlap={anchor}', flush=True)
+        if anchor and overlap >= 20 and full_known >= 2 and page_number >= MIN_SCAN_PAGES:
+            break
         more = page.locator('#load_more_search_text')
         if not more.is_visible():
-            if anchor and overlap >= 20:
-                return fresh
-            raise ValueError('Latest catalog overlap not verified')
+            break
         previous = len(entries)
-        time.sleep(delay)
+        page.wait_for_timeout(delay * 1000)
         more.click(timeout=15_000)
         page.wait_for_function("n => document.querySelectorAll('#card_wrap .card a').length > n", arg=previous, timeout=30_000)
-    raise ValueError('Reached page limit without verifying current catalog')
+    if not anchor or overlap < 20:
+        raise ValueError('Latest catalog overlap not verified')
+    print(f'{len(fresh)} unknown in inspected listing; processing at most {MAX_NEW}', flush=True)
+    return dict(list(fresh.items())[:MAX_NEW])
 
 
 def collect(known, policy):
@@ -165,7 +166,7 @@ def collect(known, policy):
         result = []
         for path, url in candidates.items():
             allowed(policy, url)
-            time.sleep(delay)
+            page.wait_for_timeout(delay * 1000)
             response = page.goto(url, wait_until='domcontentloaded', timeout=45_000)
             if response is None or not response.ok:
                 raise ValueError(f'Card detail unavailable: {url}')
