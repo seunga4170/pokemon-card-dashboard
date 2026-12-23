@@ -44,6 +44,7 @@ function notice(message) {
   timer = setTimeout(() => $('notice').textContent = '', 3500);
 }
 function migrate() {
+  let owned;
   const saved = localStorage.getItem('pokemon-binder-v3') ?? localStorage.getItem('pokemon-binder-v2');
   if (saved) owned = JSON.parse(saved);
   else {
@@ -58,18 +59,29 @@ function migrate() {
   while (!owned.length || owned.length % size) owned.push(null);
   return [{name:'내 바인더', color:colors.빨강, slots:owned}];
 }
+function validBooks(value) {
+  return Array.isArray(value) && value.every(b => b && typeof b.name==='string' && Array.isArray(b.slots) && b.slots.length && Number.isInteger(capacity(b)) && layouts[capacity(b)] && b.slots.length%capacity(b)===0);
+}
+function readLocalBooks() {
+  const raw=localStorage.getItem(key);
+  const value=raw===null ? migrate() : JSON.parse(raw);
+  if(!validBooks(value))throw Error('Invalid library');
+  value.forEach((book,i)=>book.id ??= String(i+1));
+  return {raw,value};
+}
 try {
-  snapshot = localStorage.getItem(key);
-  books = snapshot === null ? migrate() : JSON.parse(snapshot);
-  if (!Array.isArray(books) || !books.every(b => typeof b.name==='string' && Array.isArray(b.slots) && b.slots.length && Number.isInteger(capacity(b)) && layouts[capacity(b)] && b.slots.length%capacity(b)===0)) throw Error();
-  // Keep existing links stable when another binder is removed.
-  books.forEach((book,i)=>book.id ??= String(i+1));
+  ({raw:snapshot,value:books}=readLocalBooks());
 } catch {
   books = [];
   writable = false;
   notice('저장 기록을 읽지 못했어요. 브라우저 설정을 확인해 주세요.');
 }
-function storeBooks(next) {
+async function storeBooks(next) {
+  if(window.cloudSync?.active) {
+    if(!await window.cloudSync.commit({books:next,wishes}))return false;
+    books=next;
+    return true;
+  }
   try {
     if (!writable) throw Error();
     if (localStorage.getItem(key)!==snapshot) {
@@ -86,8 +98,8 @@ function storeBooks(next) {
     return false;
   }
 }
-function save(next) {
-  if (active<0 || !storeBooks(books.map((book,i)=>i===active ? {...book,slots:next} : book))) return false;
+async function save(next) {
+  if (active<0 || !await storeBooks(books.map((book,i)=>i===active ? {...book,slots:next} : book))) return false;
   owned=next;
   return true;
 }
@@ -131,9 +143,9 @@ $('askRemoval').onclick=()=>{
   $('removeInfo').textContent='선택한 '+marked.size+'칸의 카드 '+markedCount()+'장을 모두 삭제할까요? 같은 칸에 여러 장이 있으면 함께 삭제되며 되돌릴 수 없어요.';
   $('removeCards').showModal();
 };
-$('finishRemoval').onclick=()=>{
+$('finishRemoval').onclick=async()=>{
   const count=markedCount();
-  if(!count || !save(owned.map(card=>marked.has(card)?null:card)))return;
+  if(!count || !await save(owned.map(card=>marked.has(card)?null:card)))return;
   $('removeCards').close();
   setDeletion(false);
   render();
@@ -205,17 +217,17 @@ function showCard(c) {
   $('heading').textContent=c.name;
   $('preview').replaceChildren(c.path ? image(c) : '이전 보유 기록');
   $('info').textContent=[c.number,c.rarity,c.qty+'장'].join(' · ');
-  $('more').onclick=()=>{
-    if(save(owned.map(item=>item===c ? {...c,qty:c.qty+1} : item))) {
+  $('more').onclick=async()=>{
+    if(await save(owned.map(item=>item===c ? {...c,qty:c.qty+1} : item))) {
       detail.close();
       render();
       notice('한 장을 추가했어요.');
     }
   };
-  $('remove').onclick=()=>{
+  $('remove').onclick=async()=>{
     if (!confirm(c.name+' 한 장을 삭제할까요?')) return;
     const next=owned.map(item => item!==c ? item : c.qty>1 ? {...c,qty:c.qty-1} : null);
-    if(save(next)) {
+    if(await save(next)) {
       detail.close();
       render();
       notice('한 장을 삭제했어요.');
@@ -346,16 +358,16 @@ function search(update) {
     results.append(btn);
   }
 }
-$('add').onclick=()=>{
+$('add').onclick=async()=>{
   if(wishing) {
     if(!selected || $('add').disabled)return;
-    if(writeWishes([...wishes,selected])) picker.close();
+    if(await writeWishes([...wishes,selected])) picker.close();
     return;
   }
   const index=Number($('position').value);
   if(!queue.length)return;
   const {next}=planBatch();
-  if(save(next)) {
+  if(await save(next)) {
     picker.close();
     $('filter').value='';
     page=Math.floor(index/size);
@@ -368,17 +380,17 @@ $('open').onclick=()=>{
   const first=owned.indexOf(null,start);
   openPicker(first<0 ? owned.length : first);
 };
-$('plus').onclick=()=>{
-  if(save(owned.concat(Array(size).fill(null)))) {
+$('plus').onclick=async()=>{
+  if(await save(owned.concat(Array(size).fill(null)))) {
     page=owned.length/size-1;
     render();
     notice((page+1)+'페이지를 추가했어요.');
   }
 };
-$('minus').onclick=()=>{
+$('minus').onclick=async()=>{
   const next=owned.slice();
   if(next.length<=size || next.splice(page*size,size).some(Boolean)) return;
-  if(save(next)) {
+  if(await save(next)) {
     render();
     notice('빈 페이지를 삭제했어요.');
   }
@@ -441,11 +453,11 @@ function showLibrary() {
     remove.setAttribute('aria-label',book.name+' 바인더 삭제');
     remove.onclick=()=>{
       $('deleteInfo').textContent='「'+book.name+'」 바인더를 삭제할까요? '+book.slots.length/size+'페이지와 카드 '+count+'장이 함께 삭제돼요. 삭제 후에는 되돌릴 수 없어요.';
-      $('confirmDelete').onclick=()=>{
-        if(!storeBooks(books.filter(item=>item!==book))) return;
+      $('confirmDelete').onclick=async()=>{
+        if(!await storeBooks(books.filter(item=>item!==book))) return;
         $('deleteDialog').close();
         showLibrary();
-        $('shelf').children[i].querySelector('a')?.focus();
+        $('shelf').children[i]?.querySelector('a')?.focus();
         notice('바인더를 삭제했어요.');
       };
       $('deleteDialog').showModal();
@@ -608,7 +620,7 @@ function editBook(editing) {
   $('editor').showModal();
 }
 $('bookName').oninput=()=>$('bookName').setCustomValidity('');
-$('bookForm').onsubmit=e=>{
+$('bookForm').onsubmit=async e=>{
   e.preventDefault();
   if($('submitBook').disabled)return;
   const name=$('bookName').value.trim();
@@ -625,7 +637,7 @@ $('bookForm').onsubmit=e=>{
   const changed=next[active<0?next.length-1:active];
   if(draftPhoto) changed.photo={...draftPhoto};
   else delete changed.photo;
-  if(!storeBooks(next))return;
+  if(!await storeBooks(next))return;
   $('editor').close();
   if(active<0) showLibrary();
   else {
@@ -640,11 +652,14 @@ $('bookForm').onsubmit=e=>{
 };
 $('create').onclick=()=>editBook(false);
 $('edit').onclick=()=>editBook(true);
-window.addEventListener('hashchange',navigate);
+window.addEventListener('hashchange',()=>{
+  if(window.cloudSync?.busy){window.cloudSync.routeChanged=true;return;}
+  navigate();
+});
 navigate();
 
 // Both drag and the destination dialog commit a single complete library update.
-function transfer(card,from,to,index) {
+async function transfer(card,from,to,index) {
   const next=books.map(book=>({...book,slots:book.slots.slice()}));
   const target=next[to].slots;
   if(index>=target.length) target.push(...Array(capacity(next[to])).fill(null));
@@ -652,7 +667,7 @@ function transfer(card,from,to,index) {
   if(from===null && other) return;
   if(from!==null) next[active].slots[from]=other;
   target[index]=from===null ? {...card,qty:1} : card;
-  if(!storeBooks(next)) return;
+  if(!await storeBooks(next)) return;
   const hash='#binder-'+next[to].id+'/slot/'+(index+1);
   if(location.hash===hash) navigate();
   else location.hash=hash;
@@ -733,7 +748,13 @@ function chooseDestination(card,from) {
 
 const wishKey='pokemon-wishes-v1';
 let wishes=[],wishSnapshot;
-function writeWishes(next) {
+async function writeWishes(next) {
+  if(window.cloudSync?.active) {
+    if(!await window.cloudSync.commit({books,wishes:next}))return false;
+    wishes=next;
+    displayWishes();
+    return true;
+  }
   try {
     if(localStorage.getItem(wishKey)!==wishSnapshot) throw Error();
     const data=JSON.stringify(next);
@@ -780,11 +801,41 @@ function displayWishes() {
 $('want').onclick=()=>openPicker();
 $('wishes').onclick=()=>{
   try {
-    wishSnapshot=localStorage.getItem(wishKey);
-    wishes=JSON.parse(wishSnapshot??'[]');
+    if(!window.cloudSync?.active) {
+      wishSnapshot=localStorage.getItem(wishKey);
+      wishes=JSON.parse(wishSnapshot??'[]');
+    }
     displayWishes();
     $('wishDialog').showModal();
   } catch {
     alert('위시리스트를 읽을 수 없어요.');
   }
 };
+
+// Cloud and guest data remain separate; the original browser records are never overwritten by login.
+function readLocalCollection() {
+  const {value}=readLocalBooks();
+  const list=JSON.parse(localStorage.getItem(wishKey)??'[]');
+  if(!Array.isArray(list))throw Error('Invalid wishlist');
+  return {books:value,wishes:list};
+}
+function showCollection(data) {
+  if(!validBooks(data?.books)||!Array.isArray(data?.wishes))throw Error('Invalid collection');
+  books=data.books;
+  wishes=data.wishes;
+  navigate();
+  displayWishes();
+}
+function restoreLocalCollection() {
+  try {
+    const data=readLocalCollection();
+    snapshot=localStorage.getItem(key);
+    wishSnapshot=localStorage.getItem(wishKey);
+    writable=true;
+    showCollection(data);
+  } catch {
+    writable=false;
+    showCollection({books:[],wishes:[]});
+    notice('이 기기의 저장 기록을 읽지 못했어요.');
+  }
+}
