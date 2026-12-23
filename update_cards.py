@@ -41,12 +41,20 @@ def image_path(url):
 def as_card(path, title, printed, rarity, extension='webp'):
     stem = path.rsplit('/', 1)[-1]
     match = re.fullmatch(r'([A-Za-z0-9-]+)_(\d+)(.*)', stem)
-    if not match or not title.strip() or not printed.strip():
+    energy = re.fullmatch(r'([A-Za-z0-9-]+)_([A-Z]{3,5})(.*)', stem)
+    if not title.strip():
         raise ValueError(f'Incomplete card metadata: {path}')
-    code, number, variant = match.groups()
-    # The official number is also independently displayed in the detail view.
-    if not re.match(r'^\s*' + re.escape(number) + r'(?=\s|/|$)', printed):
-        raise ValueError(f'Card number mismatch: {path} / {printed}')
+    if match:
+        code, number, variant = match.groups()
+        # The official number is also independently displayed in the detail view.
+        if not re.match(r'^\s*' + re.escape(number) + r'(?=\s|/|$)', printed):
+            raise ValueError(f'Card number mismatch: {path} / {printed}')
+    elif energy and '에너지' in title:
+        # Some basic energy cards have a type code (e.g. WAT), not a printed number.
+        # Use the verified official image identifier; never invent a printed number.
+        code, number, variant = energy.groups()
+    else:
+        raise ValueError(f'Incomplete card metadata: {path}')
     name = re.sub(r'\s+(VMAX|VSTAR|V|GX|EX|ex)$', r'\1', title.strip())
     rarity = rarity.strip() or '일반'
     if variant.lower().startswith('_m'):
@@ -174,7 +182,8 @@ def collect(known, policy):
             if image_path(image) != path:
                 raise ValueError(f'Detail image mismatch: {path}')
             title = page.locator('.card-hp.title').inner_text(timeout=15_000)
-            printed = page.locator('.p_num').inner_text(timeout=15_000)
+            number_field = page.locator('.p_num')
+            printed = number_field.inner_text(timeout=15_000) if number_field.count() else ''
             rarity_field = page.locator('.p_num #no_wrap_by_admin')
             rarity = rarity_field.inner_text() if rarity_field.count() else ''
             extension = urlsplit(image).path.rsplit('.', 1)[-1].lower()
