@@ -78,7 +78,7 @@ jobs:
         if: steps.publish.outputs.ready == 'true'
         run: |
           mkdir -p _site
-          cp index.html app.js cards.js style.css scan.js sync.js firebase-config.js _site/
+          cp index.html style.css ./*.js _site/
           cp -r fonts recognition _site/
       - uses: actions/upload-pages-artifact@v3
         if: steps.publish.outputs.ready == 'true'
